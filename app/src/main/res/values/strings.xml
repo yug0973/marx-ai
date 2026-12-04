@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">JARVIS</string>
+    <string name="tile_label">Ask JARVIS</string>
+    <string name="accessibility_label">JARVIS phone control</string>
+    <string name="accessibility_description">Lets JARVIS perform actions you ask for by voice: pressing Send in WhatsApp after you confirm, navigating app screens, and taking screenshots. JARVIS only acts while carrying out a task you requested, and every action is listed in the Activity screen.</string>
+</resources>
