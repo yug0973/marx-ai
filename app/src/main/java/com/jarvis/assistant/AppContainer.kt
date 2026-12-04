@@ -54,4 +54,5 @@ class AppContainer(context: Context) {
     val agent = AgentOrchestrator(this, scope)
     val voice = VoiceSessionManager(this)
     val calls = CallCoordinator(this, scope)
+    val callAssistant = com.jarvis.assistant.telecom.CallAssistant(this)
 }

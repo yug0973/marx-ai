@@ -31,6 +31,7 @@ class CallStateMonitor(private val context: Context, private val container: AppC
                 if (isRinging && JarvisInCallService.instance == null) {
                     container.scope.launch { container.calls.onIncoming(phoneNumber, "phone_state") }
                 }
+                if (!isRinging) container.callAssistant.dismissOffer()
                 container.voice.onCallStateChanged(state)
             }
         }

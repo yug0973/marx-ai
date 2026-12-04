@@ -23,6 +23,7 @@
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <!-- Phone control -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
@@ -158,6 +159,7 @@
         </receiver>
 
         <receiver android:name=".automation.ConfirmationReceiver" android:exported="false" />
+        <receiver android:name=".telecom.CallActionReceiver" android:exported="false" />
 
     </application>
 </manifest>

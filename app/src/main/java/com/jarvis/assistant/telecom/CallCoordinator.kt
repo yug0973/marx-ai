@@ -42,6 +42,7 @@ class CallCoordinator(private val container: AppContainer, private val scope: Co
 
         when (decision.action) {
             CallAction.ALLOW, CallAction.ANNOUNCE -> {
+                container.callAssistant.offer(number, who)
                 if (settings.announceCalls || decision.action == CallAction.ANNOUNCE) container.voice.announce("$who is calling. Say answer or decline.", listenAfter = true)
             }
             CallAction.AUTO_ANSWER -> scope.launch {
@@ -51,7 +52,7 @@ class CallCoordinator(private val container: AppContainer, private val scope: Co
                 log(number, contact?.name, if (path == CallController.Path.NONE) "AUTO_ANSWER failed" else "AUTO_ANSWERED via $path", decision.rule?.name)
             }
             CallAction.REJECT, CallAction.SILENCE -> Unit // screening service applies it
-            CallAction.REJECT_WITH_MESSAGE -> sendCallbackMessage(number, decision.rule?.message)
+            CallAction.REJECT_WITH_MESSAGE -> sendTextInvite(number, decision.rule?.message)
         }
         if (decision.action != CallAction.AUTO_ANSWER) log(number, contact?.name, decision.action.name, decision.rule?.name, source)
         return decision.action
@@ -61,14 +62,15 @@ class CallCoordinator(private val container: AppContainer, private val scope: Co
      * Honest alternative to an AI conversation with the caller: a disclosed text message
      * inviting them to leave a message, which then arrives as a normal notification Marx can read.
      */
-    private fun sendCallbackMessage(number: String, custom: String?) {
-        if (number.isBlank()) return
+    /** Returns true if the text was handed to the SMS service. */
+    fun sendTextInvite(number: String, custom: String?): Boolean {
+        if (number.isBlank()) return false
         val ctx = container.app
-        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return false
         val owner = container.settings.current.callerFacingName.ifBlank { "the person you called" }
         val text = custom?.takeIf { it.isNotBlank() }
             ?: "Hi, this is Marx, an automated AI assistant for $owner. They can't take your call right now. Reply to this message and I'll pass it on."
-        runCatching { ctx.getSystemService(SmsManager::class.java).sendTextMessage(number, null, text, null, null) }
+        return runCatching { ctx.getSystemService(SmsManager::class.java).sendTextMessage(number, null, text, null, null) }.isSuccess
     }
 
     private fun recentEmergencyOutgoing(): Boolean {
