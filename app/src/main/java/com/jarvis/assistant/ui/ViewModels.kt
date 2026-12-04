@@ -33,11 +33,11 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
     }
 
     val providerName: String get() = c.providers.active().displayName
-    /** Set when the chosen AI provider has no key, so JARVIS is answering in basic offline mode. */
+    /** Set when the chosen AI provider has no key, so Marx is answering in basic offline mode. */
     val missingKeyWarning: String? get() {
         val p = c.settings.current.provider
         return if (p != "offline" && c.providers.active().id == "offline")
-            "No ${p.replaceFirstChar { it.uppercase() }} API key saved, so JARVIS is in basic offline mode. Add the key in Settings." else null
+            "No ${p.replaceFirstChar { it.uppercase() }} API key saved, so Marx is in basic offline mode. Add the key in Settings." else null
     }
 
     fun talk() {
@@ -97,7 +97,7 @@ class SettingsViewModel(val c: AppContainer) : ViewModel() {
     val wakeProblem get() = c.voice.wakeProblem
     fun wakeMode(): String = when {
         c.secrets.has(SecureStore.PICOVOICE) -> "Picovoice detector: accurate and light on battery."
-        else -> "Built-in detector: listens on this phone for \"Hey / Hello / Hi / OK Jarvis\" in any app, even with the screen off. No key needed."
+        else -> "Built-in detector: listens on this phone for \"Hey / Hello / Hi / OK Marx\" in any app, even with the screen off. No key needed."
     }
     fun setWakeWord(on: Boolean) {
         update { it.copy(wakeWordEnabled = on) }
@@ -109,12 +109,12 @@ class SettingsViewModel(val c: AppContainer) : ViewModel() {
     }
     fun voices() = c.voice.ttsVoices()
     fun ttsEngine() = c.voice.ttsEngine
-    fun previewVoice(name: String) = c.voice.previewVoice(name, "Good evening. I'm JARVIS, at your service.")
+    fun previewVoice(name: String) = c.voice.previewVoice(name, "Good evening. I'm Marx, at your service.")
     fun activeAiVoice() = c.voice.aiVoiceFor(c.settings.current)
     fun aiVoiceProviders() = c.voice.aiVoiceProviders()
     val aiVoiceStatus get() = c.voice.aiVoiceStatus
     fun previewAiVoice(provider: String, voiceId: String) =
-        c.voice.previewAiVoice(provider, voiceId, "Good evening. I'm JARVIS. Everything on your phone is running smoothly.")
+        c.voice.previewAiVoice(provider, voiceId, "Good evening. I'm Marx. Everything on your phone is running smoothly.")
 }
 
 class VmFactory(val container: AppContainer) : ViewModelProvider.Factory {

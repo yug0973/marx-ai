@@ -54,10 +54,10 @@ fun CallsScreen(vm: CallsViewModel) {
 
     LazyColumn(Modifier.fillMaxSize().background(Palette.Background)) {
         item { ScreenTitle("Calls", "Rules apply to incoming calls, first match wins. Emergency numbers are never touched.") }
-        item { SwitchRow("Announce incoming calls", "JARVIS says who's calling and listens for \"answer\" or \"decline\"", s.announceCalls) { v -> vm.update { it.copy(announceCalls = v) } } }
+        item { SwitchRow("Announce incoming calls", "Marx says who's calling and listens for \"answer\" or \"decline\"", s.announceCalls) { v -> vm.update { it.copy(announceCalls = v) } } }
         item {
             Text(
-                "JARVIS can't hold a conversation inside a phone call: Android doesn't give apps access to call audio. Instead it can decline with a text that clearly says it's an AI assistant and invites a message.",
+                "Marx can't hold a conversation inside a phone call: Android doesn't give apps access to call audio. Instead it can decline with a text that clearly says it's an AI assistant and invites a message.",
                 style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
         }
@@ -74,7 +74,7 @@ fun CallsScreen(vm: CallsViewModel) {
             )
             Hairline()
         }
-        item { SectionLabel("Handled by JARVIS") }
+        item { SectionLabel("Handled by Marx") }
         if (events.isEmpty()) item { EmptyNote("Nothing yet.") }
         items(events, key = { it.id }) { e -> ListRow(e.name ?: e.number.ifBlank { "Unknown" }, "${e.action}${e.ruleName?.let { " · $it" } ?: ""} · ${fmt.format(e.timestamp)}") }
     }

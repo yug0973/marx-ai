@@ -79,7 +79,7 @@ fun ConversationScreen(vm: ConversationViewModel) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = input, onValueChange = { input = it }, modifier = Modifier.weight(1f),
-                placeholder = { Text("Message JARVIS", color = Palette.Faint) }, shape = RoundedCornerShape(18.dp), maxLines = 4,
+                placeholder = { Text("Message Marx", color = Palette.Faint) }, shape = RoundedCornerShape(18.dp), maxLines = 4,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { if (input.isNotBlank()) { vm.send(input); input = "" } }),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.BrassDim, unfocusedBorderColor = Palette.Line, cursorColor = Palette.Brass),

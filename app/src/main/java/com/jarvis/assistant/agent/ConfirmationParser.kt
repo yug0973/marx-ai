@@ -10,7 +10,7 @@ package com.jarvis.assistant.agent
 object ConfirmationParser {
     enum class Answer { YES, NO, OTHER }
 
-    private val filler = setOf("please", "jarvis", "now", "bhai", "yaar", "plz", "abhi")
+    private val filler = setOf("please", "marx", "now", "bhai", "yaar", "plz", "abhi")
     private val yesWords = setOf(
         "yes", "yeah", "yep", "yup", "ya", "sure", "ok", "okay", "go", "ahead", "do", "it", "send", "confirm", "confirmed", "call",
         "correct", "right", "fine", "haan", "han", "haa", "ha", "ji", "theek", "thik", "hai", "bhej", "bhejo", "kar", "karo", "chalo",

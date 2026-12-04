@@ -39,14 +39,14 @@ object ScreenTools {
     private fun blockedPkg(pkg: String?) = pkg != null && (pkg in blockedPackages || pkg.contains("bank", true) || pkg.contains("wallet", true) || pkg.contains("upi", true))
     private fun blocked(s: JarvisAccessibilityService) = blockedPkg(s.root()?.packageName?.toString())
 
-    private const val OFF = "Accessibility service is off. Ask the user to turn on JARVIS in Settings → Accessibility."
-    private const val BLOCKED = "JARVIS doesn't read or operate payment, banking or password apps. The user has to do this part themselves."
+    private const val OFF = "Accessibility service is off. Ask the user to turn on Marx in Settings → Accessibility."
+    private const val BLOCKED = "Marx doesn't read or operate payment, banking or password apps. The user has to do this part themselves."
 
     /** Lets the UI settle after an action, then returns the new screen as text (and a screenshot if asked). */
     private suspend fun observe(s: JarvisAccessibilityService, before: String, settleMs: Long = 700, withImage: Boolean = false): ToolResult {
         delay(settleMs)
         val snap = s.snapshot() ?: return ToolResult.unverified("$before Screen not readable right now.")
-        if (blockedPkg(snap.pkg)) return ToolResult.denied("$before Now in a payment/banking/password app; JARVIS stops here. $BLOCKED")
+        if (blockedPkg(snap.pkg)) return ToolResult.denied("$before Now in a payment/banking/password app; Marx stops here. $BLOCKED")
         val img = if (withImage) s.screenshotJpeg() else null
         return ToolResult.verified(before + AgentOrchestrator.SCREEN_MARK + snap.render() + "</screen>", image = img)
     }
@@ -159,7 +159,7 @@ object ScreenTools {
         val field = a.int("element")?.let { s.element(it.toInt())?.node }
             ?: s.find(root) { it.isEditable && it.isFocused } ?: s.find(root) { it.isEditable }
             ?: return@SimpleTool ToolResult.failed("No text field on screen. Tap the search or input box first.")
-        if (field.isPassword) return@SimpleTool ToolResult.denied("JARVIS never types into password fields. The user has to enter it.")
+        if (field.isPassword) return@SimpleTool ToolResult.denied("Marx never types into password fields. The user has to enter it.")
         if (!field.isFocused) s.click(field)
         if (!s.setText(field, a.requireStr("text"))) return@SimpleTool ToolResult.failed("Couldn't type into that field.")
         val submitted = a.bool("submit") == true && (s.imeEnter(field) || run { delay(300); s.find(root) { it.isEditable && it.isFocused }?.let { f -> s.imeEnter(f) } == true })

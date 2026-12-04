@@ -1,6 +1,6 @@
-# JARVIS: a voice agent for Android
+# Marx: a voice agent for Android
 
-JARVIS is an Android assistant that listens for "Hey Jarvis", understands English, Hindi and Hinglish, plans multi-step tasks with an LLM (Claude, OpenAI or Gemini), and carries them out on the phone: WhatsApp, calls, alarms, navigation, settings, reminders and routines. It confirms anything that contacts people, checks whether each action actually worked, and reports the result truthfully.
+Marx is an Android assistant that listens for "Hey Marx", understands English, Hindi and Hinglish, plans multi-step tasks with an LLM (Claude, OpenAI or Gemini), and carries them out on the phone: WhatsApp, calls, alarms, navigation, settings, reminders and routines. It confirms anything that contacts people, checks whether each action actually worked, and reports the result truthfully.
 
 > Status: first version. It compiles, passes Android Lint with no errors, the 22 unit tests pass, and `assembleDebug` produces an APK. It has **not been run on a phone yet**, so expect on-device tuning, especially for WhatsApp's UI IDs and OEM call behaviour.
 
@@ -13,7 +13,7 @@ JARVIS is an Android assistant that listens for "Hey Jarvis", understands Englis
 | "Read my unread WhatsApp messages" / "What did I miss?" | NotificationListener captures MessagingStyle notifications into Room, ranks them, and the LLM summarises | n/a |
 | "Reply to Priya…" | Uses WhatsApp's own inline-reply action from the notification (RemoteInput) | Yes: checks that the notification shows the reply |
 | "Call Dad" / "Call back the last caller" | Contacts + memory aliases (`contact:dad`) → confirm → `TelecomManager.placeCall` | Yes: call state goes off-hook |
-| "Answer it" / "Decline" / "Hang up" | InCallService if JARVIS is the default phone app, otherwise `TelecomManager` | Yes: call state |
+| "Answer it" / "Decline" / "Hang up" | InCallService if Marx is the default phone app, otherwise `TelecomManager` | Yes: call state |
 | Call rules (auto-answer family, decline unknown at night…) | `CallScreeningService` role + phone-state listener + rule engine | Logged on the Calls screen |
 | Alarms, timers | `AlarmClock` intents | Alarms: checks `AlarmManager.nextAlarmClock`. Timers: can't be read back |
 | Bluetooth / Wi-Fi / data | System panels or the system "turn on Bluetooth?" prompt (apps can't toggle these silently) | Reported as "panel opened" |
@@ -27,8 +27,8 @@ JARVIS is an Android assistant that listens for "Hey Jarvis", understands Englis
 1. **Open in Android Studio** (Narwhal or newer, JDK 17+). The Gradle wrapper (8.13) is included.
 2. Build and install: `./gradlew installDebug`. Run the unit tests with `./gradlew testDebugUnitTest`.
 3. In the app, go to **Settings**:
-   - Choose a provider and paste its API key (stored encrypted with the Android Keystore). With no key, JARVIS runs in **Offline** mode with basic commands.
-   - For "Hey Jarvis", add a free **Picovoice AccessKey** (console.picovoice.ai) and turn on the wake word. By default it uses Porcupine's built-in "Jarvis" keyword. For a true "Hey Jarvis" model, train one in Picovoice Console and put it at `app/src/main/assets/hey-jarvis_android.ppn`.
+   - Choose a provider and paste its API key (stored encrypted with the Android Keystore). With no key, Marx runs in **Offline** mode with basic commands.
+   - For "Hey Marx", add a free **Picovoice AccessKey** (console.picovoice.ai) and turn on the wake word. By default it uses Porcupine's built-in "Marx" keyword. For a true "Hey Marx" model, train one in Picovoice Console and put it at `app/src/main/assets/hey-jarvis_android.ppn`.
 4. Open **Permissions** (shield icon) and grant what you want to use. Each item says what it's for.
 
 ## Architecture (short)
@@ -50,6 +50,6 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the agent loop and safety m
 ## Things to know before shipping
 
 - **Play Store policy.** Call log, SMS, Accessibility and default-dialer use all need policy declarations, and Google restricts Accessibility to apps whose main purpose is helping users. A personal sideloaded build is fine. For Play distribution, plan the declarations or ship a reduced build.
-- **WhatsApp** has no public send API for personal accounts. JARVIS uses the click-to-chat link and the Accessibility service. View IDs (`com.whatsapp:id/send`, `entry`, `menuitem_search`) can change with WhatsApp updates; every step falls back to content descriptions and reports honestly when it can't verify.
-- **Battery.** Only Porcupine runs continuously. Ask users to set JARVIS to "Unrestricted" battery. On Android 14+, the microphone service can only start while the app is visible, so after a reboot JARVIS posts a "tap to resume" notification.
+- **WhatsApp** has no public send API for personal accounts. Marx uses the click-to-chat link and the Accessibility service. View IDs (`com.whatsapp:id/send`, `entry`, `menuitem_search`) can change with WhatsApp updates; every step falls back to content descriptions and reports honestly when it can't verify.
+- **Battery.** Only Porcupine runs continuously. Ask users to set Marx to "Unrestricted" battery. On Android 14+, the microphone service can only start while the app is visible, so after a reboot Marx posts a "tap to resume" notification.
 - **Privacy.** Audio stays on the device until the wake word fires. What you say, tool results and approved memories go to the chosen LLM provider. Outgoing message text is never stored in the Activity log.

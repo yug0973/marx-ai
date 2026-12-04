@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Bound by Android only if the user makes JARVIS the default phone app. Provides the most
+ * Bound by Android only if the user makes Marx the default phone app. Provides the most
  * reliable call control (answer/reject/disconnect) and a minimal in-call screen.
  *
  * It does NOT give access to call audio: Android routes cellular voice through the modem

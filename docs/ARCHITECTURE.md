@@ -22,7 +22,7 @@ utterance ─▶ ConversationContext ─▶ LLM (tools = ToolRegistry.specs)
 Example: *"Send Rahul a WhatsApp message saying I'll be late, and set a reminder to call him tomorrow."*
 
 1. The LLM emits `whatsapp_send(recipient="Rahul", message="I'll be late.")` and `reminder_create(text="Call Rahul", at="2026-12-04T09:00")`.
-2. `whatsapp_send` is SENSITIVE. Its preview resolves "Rahul" (asking "which Rahul?" if there are several) and JARVIS says *"I'll send Rahul Verma: 'I'll be late.' Should I send it?"*. The batch pauses.
+2. `whatsapp_send` is SENSITIVE. Its preview resolves "Rahul" (asking "which Rahul?" if there are several) and Marx says *"I'll send Rahul Verma: 'I'll be late.' Should I send it?"*. The batch pauses.
 3. "Yes" → the message is sent, then verified by finding the bubble in the chat. `reminder_create` (LOW) runs straight after and is verified by its WorkManager state.
 4. Both results go back to the model, which says something like *"Sent, and I'll remind you to call him tomorrow at 9."*
 
@@ -54,10 +54,10 @@ Model names are editable in Settings.
 ## Voice pipeline
 
 - **Wake word:** Picovoice Porcupine, on-device. Only a detection event leaves the engine.
-- **One microphone owner at a time:** wake word → (detected) → SpeechRecognizer → wake word re-armed while JARVIS thinks or speaks, so saying "Jarvis" interrupts it (barge-in). Tapping the orb also interrupts.
+- **One microphone owner at a time:** wake word → (detected) → SpeechRecognizer → wake word re-armed while Marx thinks or speaks, so saying "Marx" interrupts it (barge-in). Tapping the orb also interrupts.
 - **STT:** on-device recognizer when available, otherwise the network recognizer. Hinglish enables language switching between en-IN and hi-IN on Android 14+. The recognizer's endpointing acts as the voice activity detector.
 - **TTS:** sentences are queued as the LLM streams, so speech starts after the first sentence. Uses `USAGE_ASSISTANT` audio with transient ducking.
-- **Follow-up listening:** after a question or confirmation prompt, JARVIS listens again without the wake word.
+- **Follow-up listening:** after a question or confirmation prompt, Marx listens again without the wake word.
 - **During phone calls** the mic is released and nothing listens.
 
 ## Adding a tool

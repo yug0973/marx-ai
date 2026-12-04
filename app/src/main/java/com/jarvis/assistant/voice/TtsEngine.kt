@@ -39,7 +39,7 @@ import kotlin.coroutines.coroutineContext
 data class VoiceOption(val name: String, val label: String, val male: Boolean, val needsNetwork: Boolean)
 
 /**
- * Speaks JARVIS's replies sentence by sentence, so speech starts while the model is still writing.
+ * Speaks Marx's replies sentence by sentence, so speech starts while the model is still writing.
  *
  * Two voices:
  *  - An AI voice ([AiVoice], e.g. Groq Orpheus) when one is chosen and its key is saved. Sentences
@@ -47,7 +47,7 @@ data class VoiceOption(val name: String, val label: String, val male: Boolean, v
  *    current one plays, and audio plays in order through AudioTrack.
  *  - The phone's own engine (Google's when installed, since OEM engines often have only female
  *    voices). Used when no AI voice is set, for text the AI voice can't speak (Hindi on Orpheus),
- *    and for a while after the AI voice fails or runs out of free quota, so JARVIS never goes quiet.
+ *    and for a while after the AI voice fails or runs out of free quota, so Marx never goes quiet.
  */
 class TtsEngine(
     context: Context,

@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 private val tabs = listOf(
-    Tab("home", "Jarvis", Icons.Outlined.AutoAwesome),
+    Tab("home", "Marx", Icons.Outlined.AutoAwesome),
     Tab("chat", "Chat", Icons.Outlined.ChatBubbleOutline),
     Tab("automations", "Routines", Icons.Outlined.Schedule),
     Tab("calls", "Calls", Icons.Outlined.Phone),

@@ -89,7 +89,7 @@ fun AutomationsScreen(vm: AutomationsViewModel) {
             vm.addRoutine(RoutineEntity(name = name.trim(), instruction = instruction.trim(), hour = hm!!.first, minute = hm.second, daysMask = mask)); adding = false
         }) {
             Field("Name", name, { name = it })
-            Field("What should JARVIS do?", instruction, { instruction = it }, singleLine = false)
+            Field("What should Marx do?", instruction, { instruction = it }, singleLine = false)
             Field("Time (HH:MM)", time, { time = it })
             DayPicker(mask) { mask = it }
             Text("Runs as if you'd said it. Messages or calls will wait for your tap.", color = Palette.Muted)

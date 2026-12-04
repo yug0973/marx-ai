@@ -20,7 +20,7 @@ import java.io.File
 
 /**
  * Keyless, always-on wake word: a small keyword-spotting model (sherpa-onnx, 3.3M parameters)
- * listens to JARVIS's own microphone stream for "Hey / Hello / Hi / OK Jarvis".
+ * listens to Marx's own microphone stream for "Hey / Hello / Hi / OK Marx".
  *
  * Unlike the phone's speech recognizer it never stops between phrases, works in any app and
  * with the screen off (from the microphone foreground service), and sends no audio anywhere:
@@ -41,7 +41,7 @@ class SherpaWakeWord(
     override fun start(): Boolean {
         if (running) return true
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            onError("Microphone permission is needed for \"Hey Jarvis\".")
+            onError("Microphone permission is needed for \"Hey Marx\".")
             return false
         }
         running = true
@@ -64,7 +64,7 @@ class SherpaWakeWord(
         } catch (e: Exception) { null }
         if (rec == null || rec.state != AudioRecord.STATE_INITIALIZED) {
             rec?.release(); stream.release(); if (gen == generation) running = false
-            main.post { onError("The microphone is busy, so \"Hey Jarvis\" can't listen right now.") }; return
+            main.post { onError("The microphone is busy, so \"Hey Marx\" can't listen right now.") }; return
         }
         val buf = ShortArray(RATE / 10) // 100 ms
         val samples = FloatArray(buf.size)
@@ -137,7 +137,7 @@ class SherpaWakeWord(
         /**
          * Lower threshold = fires more easily. Sensitivity 0.3..0.9 maps to about 0.20..0.06; the
          * default 0.6 gives 0.12. Tuned on real recordings from the owner's phone: at 0.2 their
-         * "Hey Jarvis" sat right on the edge, at 0.12 it fires and 16 minutes of background talk
+         * "Hey Marx" sat right on the edge, at 0.12 it fires and 16 minutes of background talk
          * caused no false trigger.
          */
         fun threshold(sensitivity: Float) = (0.27f - sensitivity.coerceIn(0.3f, 0.9f) / 4f).coerceIn(0.06f, 0.25f)

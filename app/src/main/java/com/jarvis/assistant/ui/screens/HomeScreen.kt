@@ -116,7 +116,7 @@ fun HomeScreen(vm: HomeViewModel, onPermissions: () -> Unit, onSettings: () -> U
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(if (phase is AssistantPhase.Speaking) Icons.Outlined.Stop else Icons.Outlined.Mic,
-                    if (phase is AssistantPhase.Speaking) "Stop speaking" else "Talk to JARVIS", tint = if (active) Palette.Brass else Palette.Text)
+                    if (phase is AssistantPhase.Speaking) "Stop speaking" else "Talk to Marx", tint = if (active) Palette.Brass else Palette.Text)
             }
         }
         vm.missingKeyWarning?.let {
@@ -124,7 +124,7 @@ fun HomeScreen(vm: HomeViewModel, onPermissions: () -> Unit, onSettings: () -> U
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp), textAlign = TextAlign.Center)
         }
         Text(
-            vm.providerName + if (settings.wakeWordEnabled) "  ·  Hey Jarvis on" else "  ·  Tap to talk",
+            vm.providerName + if (settings.wakeWordEnabled) "  ·  Hey Marx on" else "  ·  Tap to talk",
             style = MaterialTheme.typography.labelSmall, color = Palette.Faint,
             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp), textAlign = TextAlign.Center,
         )
@@ -135,7 +135,7 @@ private fun greeting(name: String, wake: Boolean): String {
     val h = java.time.LocalTime.now().hour
     val part = when (h) { in 5..11 -> "Good morning"; in 12..16 -> "Good afternoon"; else -> "Good evening" }
     val who = if (name.isBlank()) "" else ", $name"
-    return "$part$who. " + if (wake) "Say \"Hey Jarvis\" or tap below." else "Tap to talk."
+    return "$part$who. " + if (wake) "Say \"Hey Marx\" or tap below." else "Tap to talk."
 }
 
 fun phaseColor(p: AssistantPhase) = when (p) {

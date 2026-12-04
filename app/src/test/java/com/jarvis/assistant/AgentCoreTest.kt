@@ -43,7 +43,7 @@ class ToolValidatorTest {
 }
 
 class ConfirmationParserTest {
-    @Test fun yes() = listOf("yes", "Yes.", "haan", "haan ji", "bhej do", "send it", "ok jarvis", "हाँ").forEach { assertEquals(it, Answer.YES, ConfirmationParser.parse(it)) }
+    @Test fun yes() = listOf("yes", "Yes.", "haan", "haan ji", "bhej do", "send it", "ok marx", "हाँ").forEach { assertEquals(it, Answer.YES, ConfirmationParser.parse(it)) }
     @Test fun no() = listOf("no", "nahi", "cancel", "don't", "mat karo", "रुको").forEach { assertEquals(it, Answer.NO, ConfirmationParser.parse(it)) }
     @Test fun moreYes() = listOf("yes send it", "haan bhej do", "do it", "go ahead", "theek hai").forEach { assertEquals(it, Answer.YES, ConfirmationParser.parse(it)) }
     @Test fun moreNo() = listOf("do not", "no wait", "rehne do", "never mind").forEach { assertEquals(it, Answer.NO, ConfirmationParser.parse(it)) }
@@ -81,7 +81,7 @@ class CallRuleEngineTest {
 
 class ParsingTest {
     @Test fun offlineWhatsApp() {
-        val (tool, args) = OfflineIntentParser.parse("Hey Jarvis, message Rahul on WhatsApp saying I'll reach in 20 minutes")!!
+        val (tool, args) = OfflineIntentParser.parse("Hey Marx, message Rahul on WhatsApp saying I'll reach in 20 minutes")!!
         assertEquals("whatsapp_send", tool)
         assertEquals("rahul", args["recipient"].toString().trim('"'))
     }
@@ -98,13 +98,13 @@ class ParsingTest {
 }
 
 class VoiceMatchingTest {
-    @Test fun wakeWordVariants() = listOf("hey jarvis", "Hello Jarvis open youtube", "jervis", "हे जार्विस").forEach {
+    @Test fun wakeWordVariants() = listOf("hey marx", "Hello Marx open youtube", "Marx", "हे मार्क्स").forEach {
         org.junit.Assert.assertTrue(it, com.jarvis.assistant.voice.RecognizerWakeWord.containsWakeWord(it))
     }
-    @Test fun greetedNearMisses() = listOf("hello travis", "Hey Javis", "ok jarvi").forEach {
+    @Test fun greetedNearMisses() = listOf("hello marks", "Hey Max", "ok marcs").forEach {
         org.junit.Assert.assertTrue(it, com.jarvis.assistant.voice.RecognizerWakeWord.containsWakeWord(it))
     }
-    @Test fun notWakeWord() = listOf("hey there", "service", "jar of jam", "harvest", "travis scott", "davis cup").forEach {
+    @Test fun notWakeWord() = listOf("hey there", "I got good marks", "max speed", "mark my words", "remarks", "hey mark").forEach {
         org.junit.Assert.assertFalse(it, com.jarvis.assistant.voice.RecognizerWakeWord.containsWakeWord(it))
     }
     @Test fun maleVoices() {

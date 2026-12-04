@@ -48,7 +48,7 @@ data class JarvisSettings(
     val customPersonality: String = "",
     val storeHistory: Boolean = true,
     val announceCalls: Boolean = true,
-    /** Used in the disclosure text JARVIS sends to callers. */
+    /** Used in the disclosure text Marx sends to callers. */
     val callerFacingName: String = "",
     val pauseWakeWordWhenScreenOff: Boolean = false,
 )

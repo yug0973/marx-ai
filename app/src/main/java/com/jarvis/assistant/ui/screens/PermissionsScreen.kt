@@ -47,7 +47,7 @@ fun PermissionsScreen(checker: CapabilityChecker) {
     )
 
     LazyColumn(Modifier.fillMaxSize().background(Palette.Background)) {
-        item { ScreenTitle("Permissions", "JARVIS only uses what you grant here. Each one can be revoked in Android settings at any time.") }
+        item { ScreenTitle("Permissions", "Marx only uses what you grant here. Each one can be revoked in Android settings at any time.") }
         groups.forEach { (title, caps) ->
             item { SectionLabel(title) }
             items(caps, key = { it.name + refresh }) { cap ->

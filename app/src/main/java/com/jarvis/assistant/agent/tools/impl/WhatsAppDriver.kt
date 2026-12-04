@@ -11,7 +11,7 @@ import kotlinx.coroutines.delay
 /**
  * WhatsApp has no public send API for personal accounts. The supported path is the
  * click-to-chat link, which opens the chat with the text pre-filled; the user (or, with
- * their Accessibility grant, JARVIS) presses Send. We then verify by looking for the
+ * their Accessibility grant, Marx) presses Send. We then verify by looking for the
  * message bubble. View IDs below are WhatsApp's current ones and may change with updates,
  * so every step falls back to content descriptions and reports honestly when it can't verify.
  */
@@ -39,7 +39,7 @@ class WhatsAppDriver(private val context: Context) {
         val pkg = installedPackage() ?: return ToolResult.failed("WhatsApp is not installed.")
         if (context.isLocked()) return ToolResult.failed("The phone is locked. Unlock it and ask again.")
         val a11y = JarvisAccessibilityService.instance
-            ?: return ToolResult.failed("Sending to a WhatsApp group needs the JARVIS accessibility service. Turn it on in Permissions.")
+            ?: return ToolResult.failed("Sending to a WhatsApp group needs the Marx accessibility service. Turn it on in Permissions.")
         val launch = context.packageManager.getLaunchIntentForPackage(pkg) ?: return ToolResult.failed("Can't open WhatsApp.")
         context.startNewTask(launch.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
         if (!a11y.waitForPackage(pkg, 7000)) return ToolResult.failed("WhatsApp didn't open.")

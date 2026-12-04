@@ -46,7 +46,7 @@ data class ToolSpec(
 }
 
 enum class ResultStatus {
-    /** Done, and JARVIS observed evidence that it worked. */
+    /** Done, and Marx observed evidence that it worked. */
     VERIFIED,
     /** The request was handed to Android/another app, but the outcome could not be observed. */
     UNVERIFIED,

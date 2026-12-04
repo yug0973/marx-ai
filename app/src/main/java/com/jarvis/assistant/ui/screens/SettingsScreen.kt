@@ -73,8 +73,8 @@ fun SettingsScreen(vm: SettingsViewModel) {
                 "groq" -> Column {
                     ProviderFields(vm, SecureStore.GROQ, "Groq API key", s.groqModel, { m -> vm.update { it.copy(groqModel = m) } }, secretsVersion) { secretsVersion++ }
                     Text(
-                        "Very fast. The free tier allows about 8,000 tokens a minute, so long app tasks may pause briefly; JARVIS waits and carries on. " +
-                            "Groq can't see screenshots here, so JARVIS works from the screen's text and buttons.",
+                        "Very fast. The free tier allows about 8,000 tokens a minute, so long app tasks may pause briefly; Marx waits and carries on. " +
+                            "Groq can't see screenshots here, so Marx works from the screen's text and buttons.",
                         color = Palette.Faint, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
                     )
                 }
@@ -94,7 +94,7 @@ fun SettingsScreen(vm: SettingsViewModel) {
         item {
             val problem by vm.wakeProblem.collectAsStateWithLifecycle()
             Column {
-            SwitchRow("\"Hey Jarvis\"", "Listens on this phone in the background. A notification shows while the mic is on.", s.wakeWordEnabled) { vm.setWakeWord(it) }
+            SwitchRow("\"Hey Marx\"", "Listens on this phone in the background. A notification shows while the mic is on.", s.wakeWordEnabled) { vm.setWakeWord(it) }
             Text(problem ?: remember(secretsVersion, s.wakeWordEnabled) { vm.wakeMode() },
                 color = if (problem != null) Palette.Clay else Palette.Faint, style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(horizontal = 24.dp))
@@ -102,7 +102,7 @@ fun SettingsScreen(vm: SettingsViewModel) {
         }
         item { SecretField(vm, SecureStore.PICOVOICE, "Picovoice AccessKey (free at console.picovoice.ai)", secretsVersion) { secretsVersion++ } }
         item { LabeledSlider("Sensitivity", s.wakeSensitivity, 0.3f..0.9f) { v -> vm.update { it.copy(wakeSensitivity = v) } } }
-        item { SwitchRow("Pause when screen is off", "Saves battery; \"Hey Jarvis\" works only with the screen on", s.pauseWakeWordWhenScreenOff) { v -> vm.update { it.copy(pauseWakeWordWhenScreenOff = v) } } }
+        item { SwitchRow("Pause when screen is off", "Saves battery; \"Hey Marx\" works only with the screen on", s.pauseWakeWordWhenScreenOff) { v -> vm.update { it.copy(pauseWakeWordWhenScreenOff = v) } } }
 
         item { SectionLabel("Voice & language") }
         item {
@@ -190,7 +190,7 @@ fun SettingsScreen(vm: SettingsViewModel) {
         }
         item { TextSetting("Extra personality instructions", s.customPersonality) { v -> vm.update { it.copy(customPersonality = v) } } }
         item { TextSetting("Your name", s.userName) { v -> vm.update { it.copy(userName = v) } } }
-        item { TextSetting("Name JARVIS uses with callers", s.callerFacingName) { v -> vm.update { it.copy(callerFacingName = v) } } }
+        item { TextSetting("Name Marx uses with callers", s.callerFacingName) { v -> vm.update { it.copy(callerFacingName = v) } } }
         item { TextSetting("Home address (for \"navigate home\")", s.homeAddress) { v -> vm.update { it.copy(homeAddress = v) } } }
 
         item { SectionLabel("Memory") }
@@ -203,7 +203,7 @@ fun SettingsScreen(vm: SettingsViewModel) {
         item { SectionLabel("Privacy") }
         item { SwitchRow("Keep action details", "Store tool arguments in the Activity log (outgoing messages are always hidden)", s.storeHistory) { v -> vm.update { it.copy(storeHistory = v) } } }
         item {
-            ListRow("Delete all JARVIS data", "Conversation, activity, memory and captured notifications", onClick = { confirmClear = true })
+            ListRow("Delete all Marx data", "Conversation, activity, memory and captured notifications", onClick = { confirmClear = true })
         }
         item { Text("Sent to your chosen AI provider: what you say, the results of actions you ask for, and memories you approved. API keys are encrypted with the Android Keystore.",
             color = Palette.Faint, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(24.dp)) }

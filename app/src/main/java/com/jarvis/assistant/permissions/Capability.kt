@@ -23,7 +23,7 @@ enum class Capability(
     val kind: CapabilityKind,
     val runtimePermissions: List<String> = emptyList(),
 ) {
-    MICROPHONE("Microphone", "Hear \"Hey Jarvis\" and your commands.", CapabilityKind.RUNTIME, listOf(Manifest.permission.RECORD_AUDIO)),
+    MICROPHONE("Microphone", "Hear \"Hey Marx\" and your commands.", CapabilityKind.RUNTIME, listOf(Manifest.permission.RECORD_AUDIO)),
     NOTIFICATIONS_POST("Show notifications", "Required for the listening indicator and reminders.", CapabilityKind.RUNTIME,
         if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()),
     CONTACTS("Contacts", "Find people by name: \"message Rahul\".", CapabilityKind.RUNTIME, listOf(Manifest.permission.READ_CONTACTS)),

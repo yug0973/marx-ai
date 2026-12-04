@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Meeting / focus / sleep use Android's Do Not Disturb (interruption filter) – the supported
  * way to silence notifications system-wide. Which contacts break through is governed by the
- * user's DND priority settings. Driving mode changes JARVIS's own behaviour.
+ * user's DND priority settings. Driving mode changes Marx's own behaviour.
  */
 class ModeManager(private val context: Context) {
     private val prefs = context.getSharedPreferences("jarvis_modes", Context.MODE_PRIVATE)

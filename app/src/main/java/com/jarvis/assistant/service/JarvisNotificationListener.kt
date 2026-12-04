@@ -18,7 +18,7 @@ import com.jarvis.assistant.data.NotificationEntity
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Captures notifications (with the user's Notification Access grant) so JARVIS can read,
+ * Captures notifications (with the user's Notification Access grant) so Marx can read,
  * summarise and prioritise them, and keeps each conversation's inline-reply action so
  * "reply to Priya …" can use WhatsApp's own supported reply mechanism.
  */

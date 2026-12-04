@@ -18,7 +18,7 @@ class Notifier(private val context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannels(
             listOf(
-                NotificationChannel(CH_LISTEN, "Listening status", NotificationManager.IMPORTANCE_LOW).apply { description = "Shown while JARVIS can hear \"Hey Jarvis\"" },
+                NotificationChannel(CH_LISTEN, "Listening status", NotificationManager.IMPORTANCE_LOW).apply { description = "Shown while Marx can hear \"Hey Marx\"" },
                 NotificationChannel(CH_REMINDERS, "Reminders", NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(CH_CONFIRM, "Confirmations", NotificationManager.IMPORTANCE_HIGH).apply { description = "Routines asking before they contact someone" },
                 NotificationChannel(CH_ROUTINES, "Routine results", NotificationManager.IMPORTANCE_DEFAULT),
@@ -54,7 +54,7 @@ class Notifier(private val context: Context) {
         )
         NotificationManagerCompat.from(context).notify(
             CONFIRM_ID,
-            NotificationCompat.Builder(context, CH_CONFIRM).setSmallIcon(R.drawable.ic_jarvis).setContentTitle("JARVIS needs your OK")
+            NotificationCompat.Builder(context, CH_CONFIRM).setSmallIcon(R.drawable.ic_jarvis).setContentTitle("Marx needs your OK")
                 .setContentText(prompt).setStyle(NotificationCompat.BigTextStyle().bigText(prompt))
                 .addAction(0, "Confirm", action(true)).addAction(0, "Cancel", action(false))
                 .setContentIntent(openApp()).setAutoCancel(true).build(),
@@ -68,7 +68,7 @@ class Notifier(private val context: Context) {
         if (!allowed()) return
         NotificationManagerCompat.from(context).notify(
             ROUTINE_ID,
-            NotificationCompat.Builder(context, CH_ROUTINES).setSmallIcon(R.drawable.ic_jarvis).setContentTitle("JARVIS")
+            NotificationCompat.Builder(context, CH_ROUTINES).setSmallIcon(R.drawable.ic_jarvis).setContentTitle("Marx")
                 .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text)).setContentIntent(openApp()).setAutoCancel(true).build(),
         )
     }
@@ -78,7 +78,7 @@ class Notifier(private val context: Context) {
         if (!allowed()) return
         NotificationManagerCompat.from(context).notify(
             RESUME_ID,
-            NotificationCompat.Builder(context, CH_LISTEN).setSmallIcon(R.drawable.ic_jarvis).setContentTitle("Tap to turn on \"Hey Jarvis\"")
+            NotificationCompat.Builder(context, CH_LISTEN).setSmallIcon(R.drawable.ic_jarvis).setContentTitle("Tap to turn on \"Hey Marx\"")
                 .setContentText("Android requires the app to be opened once after a restart before it can use the microphone.")
                 .setContentIntent(openApp()).setAutoCancel(true).build(),
         )

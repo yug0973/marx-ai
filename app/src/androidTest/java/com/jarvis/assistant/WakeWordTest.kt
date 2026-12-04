@@ -29,10 +29,10 @@ class WakeWordTest {
     }
 
     @Test fun firesOnNameOnly() {
-        val results = listOf("Hey Jarvis", "Hello Jarvis, what time is it?", "Hey there, what time is it?", "I parked the car near the service station.")
+        val results = listOf("Hey Marx", "Hello Marx, what time is it?", "Hey there, what time is it?", "I parked the car near the service station.")
             .associateWith { SherpaWakeWord.spot(ctx, 0.6f, say(it)) }
         results.forEach { (k, v) -> Log.i("WakeWordTest", "'$k' -> $v") }
-        assertTrue("missed: ${results}", results["Hey Jarvis"]!!.isNotEmpty() && results["Hello Jarvis, what time is it?"]!!.isNotEmpty())
+        assertTrue("missed: ${results}", results["Hey Marx"]!!.isNotEmpty() && results["Hello Marx, what time is it?"]!!.isNotEmpty())
         assertTrue("false alarm: ${results}", results["Hey there, what time is it?"]!!.isEmpty() && results["I parked the car near the service station."]!!.isEmpty())
     }
 }

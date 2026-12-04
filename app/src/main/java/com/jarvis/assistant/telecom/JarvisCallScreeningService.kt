@@ -8,7 +8,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Active when the user grants JARVIS the Call Screening role. Applies reject/silence rules
+ * Active when the user grants Marx the Call Screening role. Applies reject/silence rules
  * before the phone rings. Note: Android may not consult a non-dialer screening app for
  * numbers that are in contacts; the phone-state listener covers those for announce/answer.
  */

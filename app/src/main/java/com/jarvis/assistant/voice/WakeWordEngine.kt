@@ -1,6 +1,5 @@
 package com.jarvis.assistant.voice
 
-import ai.picovoice.porcupine.Porcupine
 import ai.picovoice.porcupine.PorcupineException
 import ai.picovoice.porcupine.PorcupineManager
 import android.content.Context
@@ -16,9 +15,9 @@ interface WakeWordEngine {
 
 /**
  * On-device wake word with Picovoice Porcupine: audio never leaves the phone and nothing is
- * recorded; only a detection event is produced. Uses a custom "Hey Jarvis" model if the user
- * drops `hey-jarvis_android.ppn` into assets (made in Picovoice Console), otherwise Porcupine's
- * built-in "Jarvis" keyword, which also fires on "Hey Jarvis". Requires a free Picovoice AccessKey.
+ * recorded; only a detection event is produced. Needs a custom "Hey Marx" model: Porcupine
+ * has no built-in "Marx" keyword, so it is used only when `hey-marx_android.ppn` (made in
+ * Picovoice Console) is in assets. Requires a free Picovoice AccessKey.
  */
 class PorcupineWakeWord(
     private val context: Context,
@@ -32,8 +31,7 @@ class PorcupineWakeWord(
 
     private fun build(): PorcupineManager {
         val b = PorcupineManager.Builder().setAccessKey(accessKey).setSensitivity(sensitivity.coerceIn(0.1f, 0.95f))
-        val custom = runCatching { context.assets.list("")?.contains(CUSTOM_MODEL) == true }.getOrDefault(false)
-        if (custom) b.setKeywordPath(CUSTOM_MODEL) else b.setKeyword(Porcupine.BuiltInKeyword.JARVIS)
+        b.setKeywordPath(CUSTOM_MODEL)
         b.setErrorCallback { e -> onError(e.message ?: "wake word error") }
         return b.build(context) { _ -> onDetected() }
     }
@@ -57,5 +55,8 @@ class PorcupineWakeWord(
         stop(); runCatching { manager?.delete() }; manager = null
     }
 
-    companion object { const val CUSTOM_MODEL = "hey-jarvis_android.ppn" }
+    companion object {
+        const val CUSTOM_MODEL = "hey-marx_android.ppn"
+        fun hasCustomModel(context: Context) = runCatching { context.assets.list("")?.contains(CUSTOM_MODEL) == true }.getOrDefault(false)
+    }
 }

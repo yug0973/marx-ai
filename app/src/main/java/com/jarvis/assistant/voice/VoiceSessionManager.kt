@@ -83,13 +83,13 @@ class VoiceSessionManager(private val c: AppContainer) : SpeechSink {
     }
 
     private val _wakeProblem = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
-    /** Why "Hey Jarvis" is not running, if it should be. Shown on Home and in Settings. */
+    /** Why "Hey Marx" is not running, if it should be. Shown on Home and in Settings. */
     val wakeProblem: kotlinx.coroutines.flow.StateFlow<String?> = _wakeProblem
     fun reportWakeWordProblem(message: String?) { _wakeProblem.value = message }
 
     fun onWakeWord() = main.post {
-        // Ignore our own voice saying "Jarvis".
-        if (tts.speaking.value && tts.currentSentence.contains("jarvis", ignoreCase = true)) return@post
+        // Ignore our own voice saying "Marx".
+        if (tts.speaking.value && tts.currentSentence.contains("marx", ignoreCase = true)) return@post
         startListening(fromWakeWord = true)
     }
 
@@ -174,7 +174,7 @@ class VoiceSessionManager(private val c: AppContainer) : SpeechSink {
         val s = c.settings.current
         if (!lastInputWasVoice && !s.speakTypedReplies) return
         main.post {
-            // The keyless wake word would hear JARVIS's own voice and fight it for audio focus:
+            // The keyless wake word would hear Marx's own voice and fight it for audio focus:
             // pause it while speaking and start it again once speech ends.
             if (wakeWord?.sharesRecognizer == true) wakeWord?.stop()
             tts.configure(s)

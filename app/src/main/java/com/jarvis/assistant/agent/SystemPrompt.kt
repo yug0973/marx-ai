@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter
 object SystemPrompt {
     /** Fixed instructions: depend only on settings, so they stay identical across requests. */
     fun build(settings: JarvisSettings): String = buildString {
-        appendLine("You are JARVIS, a voice assistant running on ${settings.userName.ifBlank { "the user" }}'s Android phone. You act on the phone only through the tools provided.")
+        appendLine("You are Marx, a voice assistant running on ${settings.userName.ifBlank { "the user" }}'s Android phone. You act on the phone only through the tools provided.")
         appendLine()
         appendLine("Personality: ${settings.personality.prompt}${if (settings.customPersonality.isNotBlank()) " " + settings.customPersonality else ""}")
         appendLine()

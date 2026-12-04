@@ -34,7 +34,7 @@ fun ActivityScreen(vm: ActivityViewModel) {
     LazyColumn(Modifier.fillMaxSize().background(Palette.Background)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { ScreenTitle("Activity", "Every action JARVIS took, and whether it could confirm the result.") }
+                Box(Modifier.weight(1f)) { ScreenTitle("Activity", "Every action Marx took, and whether it could confirm the result.") }
                 IconButton(onClick = { vm.clear() }, modifier = Modifier.padding(end = 12.dp)) { Icon(Icons.Outlined.DeleteSweep, "Clear", tint = Palette.Muted) }
             }
         }

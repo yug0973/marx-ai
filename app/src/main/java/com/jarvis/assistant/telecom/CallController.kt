@@ -11,7 +11,7 @@ import android.telephony.TelephonyManager
 
 /**
  * Answer / reject / end calls through the most reliable path available:
- *  1. If JARVIS is the default phone app, through its InCallService (fully supported API).
+ *  1. If Marx is the default phone app, through its InCallService (fully supported API).
  *  2. Otherwise TelecomManager.acceptRingingCall / endCall with ANSWER_PHONE_CALLS.
  *     These are deprecated since Android 10 and some OEM builds ignore them, so callers
  *     must treat the return value as "requested", then verify via call state.

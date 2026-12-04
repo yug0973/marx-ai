@@ -27,13 +27,13 @@ import com.jarvis.assistant.voice.SherpaWakeWord
 import kotlinx.coroutines.launch
 
 /**
- * Foreground service (type=microphone) that keeps "Hey Jarvis" available with the app closed.
+ * Foreground service (type=microphone) that keeps "Hey Marx" available with the app closed.
  *
  * Battery/lifecycle strategy:
  *  - Only the tiny Porcupine engine runs continuously; the speech recognizer and LLM only run after detection.
- *  - The persistent notification (required) doubles as the "JARVIS can hear you" indicator, alongside Android's own mic dot.
- *  - Must be started while JARVIS is visible (Android 14+ rule for microphone services); after a reboot the user taps a notification.
- *  - Optional: pause while the screen is off. The user is asked to exempt JARVIS from battery optimisation so the OS doesn't kill it.
+ *  - The persistent notification (required) doubles as the "Marx can hear you" indicator, alongside Android's own mic dot.
+ *  - Must be started while Marx is visible (Android 14+ rule for microphone services); after a reboot the user taps a notification.
+ *  - Optional: pause while the screen is off. The user is asked to exempt Marx from battery optimisation so the OS doesn't kill it.
  */
 class JarvisVoiceService : LifecycleService() {
     private lateinit var callMonitor: CallStateMonitor
@@ -89,8 +89,8 @@ class JarvisVoiceService : LifecycleService() {
         if (!container.settings.current.wakeWordEnabled) { container.voice.attachWakeWord(null); return }
         val key = container.secrets.get(SecureStore.PICOVOICE)
         val onError: (String) -> Unit = { msg -> Log.w(TAG, "wake word: $msg"); container.voice.reportWakeWordProblem(msg) }
-        // Picovoice when a key is set (accurate, low battery); otherwise the keyless on-device recognizer.
-        val engine = if (!key.isNullOrBlank()) {
+        // Picovoice when a key and a custom "Hey Marx" model are present; otherwise the built-in detector.
+        val engine = if (!key.isNullOrBlank() && PorcupineWakeWord.hasCustomModel(this)) {
             PorcupineWakeWord(this, key, container.settings.current.wakeSensitivity, onDetected = { container.voice.onWakeWord() }, onError = onError)
         } else {
             SherpaWakeWord(this, container.settings.current.wakeSensitivity, onDetected = { container.voice.onWakeWord() }, onError = onError)
@@ -109,14 +109,14 @@ class JarvisVoiceService : LifecycleService() {
             AssistantPhase.Thinking -> "Thinking…"
             is AssistantPhase.Speaking -> "Speaking"
             else -> when {
-                !container.settings.current.wakeWordEnabled -> "Tap Talk to speak. Turn on \"Hey Jarvis\" in Settings."
-                container.secrets.has(SecureStore.PICOVOICE) -> "Listening for \"Hey Jarvis\". Audio stays on this phone until you say it."
-                                else -> "Listening for \"Hey Jarvis\" on this phone. Audio stays on this phone until you say it."
+                !container.settings.current.wakeWordEnabled -> "Tap Talk to speak. Turn on \"Hey Marx\" in Settings."
+                container.secrets.has(SecureStore.PICOVOICE) -> "Listening for \"Hey Marx\". Audio stays on this phone until you say it."
+                                else -> "Listening for \"Hey Marx\" on this phone. Audio stays on this phone until you say it."
             }
         }
         return NotificationCompat.Builder(this, Notifier.CH_LISTEN)
             .setSmallIcon(R.drawable.ic_jarvis)
-            .setContentTitle("JARVIS")
+            .setContentTitle("Marx")
             .setContentText(text)
             .setOngoing(true)
             .setSilent(true)

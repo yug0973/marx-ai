@@ -83,7 +83,7 @@ object PersonalTools {
         if (ctx.container.db.memory().delete(a.requireStr("key").lowercase().trim()) > 0) ToolResult.verified("Forgotten.") else ToolResult.failed("Nothing saved under that.")
     }
 
-    val memoryList = SimpleTool(spec("memory_list", "Recalling", "List everything JARVIS has been asked to remember.", Risk.READ_ONLY)) { _, ctx ->
+    val memoryList = SimpleTool(spec("memory_list", "Recalling", "List everything Marx has been asked to remember.", Risk.READ_ONLY)) { _, ctx ->
         val m = ctx.container.db.memory().all()
         ToolResult.verified("${m.size} item(s).", jsonOf("memories" to m.map { jsonOf("key" to it.key, "value" to it.value) }))
     }
@@ -206,18 +206,18 @@ object PersonalTools {
         val text = withContext(Dispatchers.Main) {
             ctx.app.getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.coerceToText(ctx.app)?.toString()
         }
-        if (text.isNullOrBlank()) ToolResult.failed("Android only lets apps read the clipboard while they're open on screen. Ask the user to open JARVIS and ask again.")
+        if (text.isNullOrBlank()) ToolResult.failed("Android only lets apps read the clipboard while they're open on screen. Ask the user to open Marx and ask again.")
         else ToolResult.verified("Clipboard text.", jsonOf("text" to text.take(4000)))
     }
 
     val routineCreate = SimpleTool(
         spec(
             "routine_create", "Creating routine",
-            "Schedule a recurring routine: at a time on chosen days, JARVIS runs the instruction (e.g. 'give me my daily briefing'). Actions that contact people will still ask for a tap to confirm.",
+            "Schedule a recurring routine: at a time on chosen days, Marx runs the instruction (e.g. 'give me my daily briefing'). Actions that contact people will still ask for a tap to confirm.",
             Risk.SENSITIVE,
         ) {
             text("name", "Routine name", maxLength = 60)
-            text("instruction", "What JARVIS should do, as the user would say it", maxLength = 500)
+            text("instruction", "What Marx should do, as the user would say it", maxLength = 500)
             int("hour", "Hour 0-23", 0, 23); int("minute", "Minute", 0, 59)
             list("days", "Days: mon..sun (default every day)", required = false, maxItems = 7)
         },

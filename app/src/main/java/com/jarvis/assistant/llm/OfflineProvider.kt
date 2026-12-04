@@ -48,7 +48,7 @@ object OfflineIntentParser {
     }
 
     fun parse(input: String): Pair<String, JsonObject>? {
-        val s = input.lowercase().trim().removePrefix("hey jarvis").removePrefix("jarvis").trim(' ', ',', '.')
+        val s = input.lowercase().trim().removePrefix("hey marx").removePrefix("marx").trim(' ', ',', '.')
         if (Regex("""^(answer|pick up|uthao|utha lo|accept)( it| the call| call)?$""").matches(s)) return "call_answer" to obj()
         if (Regex("""^(decline|reject|cut|kaat do|cut it|reject it|decline it)( the call| call)?$""").matches(s)) return "call_reject" to obj()
         if (Regex("""^(hang up|end( the)? call|call band karo|phone rakho)$""").matches(s)) return "call_end" to obj()

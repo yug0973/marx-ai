@@ -13,11 +13,11 @@ import android.util.Log
 
 /**
  * Keyless wake word: keeps the phone's *on-device* speech recognizer running and fires when a
- * partial result contains "Jarvis". Used when no Picovoice key is set.
+ * partial result contains "Marx". Used when no Picovoice key is set.
  *
  * Trade-offs, shown to the user in Settings: it uses noticeably more battery than Porcupine,
  * and it only runs when the phone offers on-device recognition (Android 12+ with offline
- * speech models), so microphone audio never streams to a server while JARVIS waits.
+ * speech models), so microphone audio never streams to a server while Marx waits.
  */
 class RecognizerWakeWord(
     private val context: Context,
@@ -75,7 +75,7 @@ class RecognizerWakeWord(
                     error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS
                 if (fatal) { running = false; onError("On-device recognition isn't available for English (error $error)."); return }
                 val quiet = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
-                // Busy / client errors happen when another recognizer (JARVIS's own STT, Google
+                // Busy / client errors happen when another recognizer (Marx's own STT, Google
                 // Assistant) just let go of the mic: retry quickly rather than backing off.
                 val transient = error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == SpeechRecognizer.ERROR_CLIENT ||
                     error == ERROR_SERVER_DISCONNECTED
@@ -107,8 +107,8 @@ class RecognizerWakeWord(
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, SILENCE_MS.toInt())
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, SILENCE_MS.toInt())
         if (Build.VERSION.SDK_INT >= 33) {
-            // Tells the recognizer to expect the name, so "Jarvis" isn't heard as "service" or "Travis".
-            intent.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, arrayListOf("Jarvis", "Hey Jarvis", "Hello Jarvis", "Ok Jarvis"))
+            // Tells the recognizer to expect the name, so "Marx" isn't heard as "marks" or "max".
+            intent.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, arrayListOf("Marx", "Hey Marx", "Hello Marx", "Ok Marx"))
         }
         return intent
     }
@@ -167,9 +167,9 @@ class RecognizerWakeWord(
         private const val LIVE_MS = 5_500L
         private const val ERROR_SERVER_DISCONNECTED = 11
         /** The name, and how recognizers commonly mis-hear it. */
-        private val WAKE = Regex("""\b(jarvis|jarvish|jervis|jarvas|jarwis|jarviz|jarves|jarvees|jaarvis|jar vis)\b|जार्विस|जारविस|जरविस""", RegexOption.IGNORE_CASE)
+        private val WAKE = Regex("""\b(marx|maarx)\b|मार्क्स""", RegexOption.IGNORE_CASE)
         /** Near-misses that only count straight after a greeting, so ordinary speech doesn't trigger. */
-        private val GREETED = Regex("""\b(hey|hello|hi|helo|hallo|ok|okay)\s+(travis|javis|jarvi|charvis|chavis|harvis)\b""", RegexOption.IGNORE_CASE)
+        private val GREETED = Regex("""\b(hey|hello|hi|helo|hallo|ok|okay)\s+(marks|mark's|marcs|max|maks|maarks)\b""", RegexOption.IGNORE_CASE)
 
         fun containsWakeWord(text: String) = WAKE.containsMatchIn(text) || GREETED.containsMatchIn(text)
 

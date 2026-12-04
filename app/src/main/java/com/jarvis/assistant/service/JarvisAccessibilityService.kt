@@ -11,7 +11,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * UI automation used *only* while JARVIS is carrying out a task the user asked for.
+ * UI automation used *only* while Marx is carrying out a task the user asked for.
  * It never reacts to events on its own. All methods are no-ops if the user has not
  * enabled the service in Settings → Accessibility.
  */

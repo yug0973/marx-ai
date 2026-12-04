@@ -78,8 +78,8 @@ class SpeechToText(private val context: Context) {
         val r = if (onDevice && Build.VERSION.SDK_INT >= 31) SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
         else SpeechRecognizer.createSpeechRecognizer(context)
         recognizer = r
-        // Every session must end in exactly one onFinal/onError, or JARVIS waits forever and never
-        // re-arms "Hey Jarvis". Some recognizers (Google's on-device one on Samsung) close the mic
+        // Every session must end in exactly one onFinal/onError, or Marx waits forever and never
+        // re-arms "Hey Marx". Some recognizers (Google's on-device one on Samsung) close the mic
         // without calling back, so a watchdog ends the session itself, using what was heard so far.
         var done = false
         var lastPartial = ""
@@ -97,7 +97,7 @@ class SpeechToText(private val context: Context) {
             }
         }
         fun arm(ms: Long) { main.removeCallbacks(watchdog); if (!done) main.postDelayed(watchdog, ms) }
-        // JARVIS decides when the sentence is over (the recognizer's own silence setting also
+        // Marx decides when the sentence is over (the recognizer's own silence setting also
         // delays the start on this phone): ask for the final result, then fall back to the partial.
         endUtterance = Runnable { if (!done) { runCatching { r.stopListening() }; arm(FINAL_WAIT_MS) } }
         fun heardSpeech() { main.removeCallbacks(endUtterance); main.removeCallbacks(watchdog); if (!done) main.postDelayed(endUtterance, END_OF_SPEECH_MS) }
@@ -163,7 +163,7 @@ class SpeechToText(private val context: Context) {
         putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
         // Int, not Long: Google's on-device service ignores a Long here and then ends the session
         // after ~5 s without calling back. It also uses this as the wait before speech starts, so
-        // it is long; the end of the sentence is detected by JARVIS (END_OF_SPEECH_MS).
+        // it is long; the end of the sentence is detected by Marx (END_OF_SPEECH_MS).
         putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 8000)
         putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
         if (language == com.jarvis.assistant.data.VoiceLanguage.HINGLISH && Build.VERSION.SDK_INT >= 34) {

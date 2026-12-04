@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.KeyboardType
 
-/** Minimal dial screen; required once JARVIS is the default phone app. */
+/** Minimal dial screen; required once Marx is the default phone app. */
 @Composable
 fun DialerSheet(initial: String, onCall: (String) -> Unit, onDismiss: () -> Unit) {
     var number by remember { mutableStateOf(initial) }

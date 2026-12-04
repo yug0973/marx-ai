@@ -1,9 +1,9 @@
 package com.jarvis.assistant.agent
 
-/** What JARVIS is doing right now. Drives the orb animation, status text and notification. */
+/** What Marx is doing right now. Drives the orb animation, status text and notification. */
 sealed class AssistantPhase(val label: String) {
     data object Idle : AssistantPhase("Ready")
-    data object WakeWordListening : AssistantPhase("Say \"Hey Jarvis\"")
+    data object WakeWordListening : AssistantPhase("Say \"Hey Marx\"")
     data class Listening(val partial: String = "") : AssistantPhase("Listening")
     data object Thinking : AssistantPhase("Thinking")
     data class Executing(val action: String) : AssistantPhase(action)

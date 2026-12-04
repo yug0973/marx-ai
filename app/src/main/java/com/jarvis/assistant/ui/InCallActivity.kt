@@ -42,7 +42,7 @@ import com.jarvis.assistant.ui.theme.JarvisTheme
 import com.jarvis.assistant.ui.theme.Palette
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** Minimal in-call UI shown only when JARVIS is the default phone app. */
+/** Minimal in-call UI shown only when Marx is the default phone app. */
 class InCallActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

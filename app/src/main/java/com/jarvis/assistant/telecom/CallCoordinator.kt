@@ -59,7 +59,7 @@ class CallCoordinator(private val container: AppContainer, private val scope: Co
 
     /**
      * Honest alternative to an AI conversation with the caller: a disclosed text message
-     * inviting them to leave a message, which then arrives as a normal notification JARVIS can read.
+     * inviting them to leave a message, which then arrives as a normal notification Marx can read.
      */
     private fun sendCallbackMessage(number: String, custom: String?) {
         if (number.isBlank()) return
@@ -67,7 +67,7 @@ class CallCoordinator(private val container: AppContainer, private val scope: Co
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return
         val owner = container.settings.current.callerFacingName.ifBlank { "the person you called" }
         val text = custom?.takeIf { it.isNotBlank() }
-            ?: "Hi, this is JARVIS, an automated AI assistant for $owner. They can't take your call right now. Reply to this message and I'll pass it on."
+            ?: "Hi, this is Marx, an automated AI assistant for $owner. They can't take your call right now. Reply to this message and I'll pass it on."
         runCatching { ctx.getSystemService(SmsManager::class.java).sendTextMessage(number, null, text, null, null) }
     }
 

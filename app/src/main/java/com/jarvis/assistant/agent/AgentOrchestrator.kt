@@ -43,7 +43,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
-/** Receives what JARVIS says. Implemented by the voice layer (TTS) and the UI. */
+/** Receives what Marx says. Implemented by the voice layer (TTS) and the UI. */
 interface SpeechSink {
     fun onSentence(sentence: String)
     fun onTurnComplete(expectsReply: Boolean)

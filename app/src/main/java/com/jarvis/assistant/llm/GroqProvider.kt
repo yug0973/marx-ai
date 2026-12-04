@@ -12,7 +12,7 @@ import okhttp3.OkHttpClient
  *  - GPT-OSS models get automatic prompt caching and cached tokens don't count towards the limit,
  *    so the system prompt and tool list are sent as an unchanged prefix (see OpenAiProvider.messages).
  *  - Each model has its own limit: when the chosen model is rate-limited, the other GPT-OSS size
- *    takes the turn; when both are, JARVIS waits for the time Groq asks for and carries on.
+ *    takes the turn; when both are, Marx waits for the time Groq asks for and carries on.
  *  - Screenshots aren't sent: Groq's only vision model has no caching and one screenshot turn would
  *    use most of a minute's budget. The agent works from the screen's element list instead.
  */

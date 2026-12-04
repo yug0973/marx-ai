@@ -36,7 +36,7 @@ object CallTools {
         },
     ) { a, ctx ->
         val c = ctx.container.callController
-        if (c.isEmergency(a.requireStr("_number"))) return@SimpleTool ToolResult.denied("JARVIS doesn't place emergency calls. Ask the user to dial it directly.")
+        if (c.isEmergency(a.requireStr("_number"))) return@SimpleTool ToolResult.denied("Marx doesn't place emergency calls. Ask the user to dial it directly.")
         c.placeCall(a.requireStr("_number"))
         if (waitForState(c, TelephonyManager.CALL_STATE_OFFHOOK)) ToolResult.verified("Calling ${a.requireStr("_name")}.")
         else ToolResult.unverified("Asked the phone to call ${a.requireStr("_name")}, but the call didn't start yet.")
@@ -48,19 +48,19 @@ object CallTools {
         val c = ctx.container.callController
         if (c.callState() != TelephonyManager.CALL_STATE_RINGING) return@SimpleTool ToolResult.failed("No call is ringing.")
         val path = c.answer()
-        if (path == CallController.Path.NONE) return@SimpleTool ToolResult.failed("This phone didn't allow JARVIS to answer. Making JARVIS the default phone app fixes this on most devices.")
+        if (path == CallController.Path.NONE) return@SimpleTool ToolResult.failed("This phone didn't allow Marx to answer. Making Marx the default phone app fixes this on most devices.")
         if (waitForState(c, TelephonyManager.CALL_STATE_OFFHOOK)) ToolResult.verified("Call answered.")
         else ToolResult.unverified("Sent the answer request, but the call still seems to be ringing.")
     }
 
     val callReject = SimpleTool(
         spec("call_reject", "Declining call", "Decline the ringing call, optionally sending the caller a text.", Risk.LOW, Capability.ANSWER_CALLS) {
-            text("message", "Optional text to send the caller (only works when JARVIS is the default phone app)", required = false, maxLength = 300)
+            text("message", "Optional text to send the caller (only works when Marx is the default phone app)", required = false, maxLength = 300)
         }
     ) { a, ctx ->
         val c = ctx.container.callController
         if (c.callState() != TelephonyManager.CALL_STATE_RINGING) return@SimpleTool ToolResult.failed("No call is ringing.")
-        if (c.rejectRinging(a.str("message")) == CallController.Path.NONE) return@SimpleTool ToolResult.failed("This phone didn't allow JARVIS to decline the call.")
+        if (c.rejectRinging(a.str("message")) == CallController.Path.NONE) return@SimpleTool ToolResult.failed("This phone didn't allow Marx to decline the call.")
         if (waitForState(c, TelephonyManager.CALL_STATE_IDLE)) ToolResult.verified("Call declined.") else ToolResult.unverified("Sent the decline request; the call may still be ringing.")
     }
 
@@ -69,7 +69,7 @@ object CallTools {
     ) { _, ctx ->
         val c = ctx.container.callController
         if (c.callState() == TelephonyManager.CALL_STATE_IDLE) return@SimpleTool ToolResult.failed("There's no call in progress.")
-        if (c.hangUp() == CallController.Path.NONE) return@SimpleTool ToolResult.failed("This phone didn't allow JARVIS to hang up.")
+        if (c.hangUp() == CallController.Path.NONE) return@SimpleTool ToolResult.failed("This phone didn't allow Marx to hang up.")
         if (waitForState(c, TelephonyManager.CALL_STATE_IDLE)) ToolResult.verified("Call ended.") else ToolResult.unverified("Sent the hang-up request.")
     }
 
@@ -119,7 +119,7 @@ object CallTools {
             choice("action", "What to do", CallAction.entries.map { it.name.lowercase() })
             text("start_time", "Optional start time HH:MM (24h)", required = false, maxLength = 5)
             text("end_time", "Optional end time HH:MM (24h)", required = false, maxLength = 5)
-            text("message", "For reject_with_message: text sent to the caller (JARVIS adds a disclosure that it's an AI if missing)", required = false, maxLength = 300)
+            text("message", "For reject_with_message: text sent to the caller (Marx adds a disclosure that it's an AI if missing)", required = false, maxLength = 300)
         },
         previewFn = { a, _ ->
             val window = if (a.str("start_time") != null) " between ${a.str("start_time")} and ${a.str("end_time") ?: a.str("start_time")}" else ""
