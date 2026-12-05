@@ -1,6 +1,17 @@
 package com.jarvis.assistant.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import com.jarvis.assistant.data.CallEventEntity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,6 +55,51 @@ private fun CallMatch.label() = when (this) {
     CallMatch.UNKNOWN -> "Unknown numbers"; CallMatch.SPECIFIC -> "Specific people"
 }
 
+/** Plain-language version of what happened to a call. */
+private fun CallEventEntity.outcome(): String = when {
+    action.startsWith("MESSAGE_TAKEN") -> "Marx took a message"
+    action.startsWith("ANSWERED_BY_MARX") -> if (action.contains("texted")) "Marx answered, couldn't hear them, sent a text" else "Marx answered, couldn't hear them"
+    action.startsWith("AUTO_ANSWER failed") -> "Tried to answer automatically, Android didn't allow it"
+    action.startsWith("AUTO_ANSWERED") -> "Answered automatically"
+    action.startsWith("DECLINED + texted") -> "Declined and sent a text"
+    action.startsWith("DECLINED") -> "Declined"
+    action.startsWith("DECLINE failed") -> "Tried to decline, Android didn't allow it"
+    action.startsWith("ALLOWED (emergency") -> "Emergency safeguard: left untouched"
+    action == "REJECT_WITH_MESSAGE" -> "Declined with a text (rule)"
+    action == "REJECT" -> "Declined (rule)"
+    action == "SILENCE" -> "Silenced (rule)"
+    action == "ANNOUNCE" -> "Announced"
+    action == "ALLOW" -> "Rang normally"
+    else -> action.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
+
+@Composable
+private fun InfoCard(title: String, body: String) {
+    Column(
+        Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .background(Palette.Surface).border(0.5.dp, Palette.Line, RoundedCornerShape(16.dp)).padding(16.dp),
+    ) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = Palette.Brass, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(6.dp))
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
+    }
+}
+
+@Composable
+private fun MessageCard(e: CallEventEntity, time: String) {
+    Column(
+        Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .background(Palette.SurfaceHigh).padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(e.name ?: e.number.ifBlank { "Unknown caller" }, style = MaterialTheme.typography.titleSmall, color = Palette.Text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(time, style = MaterialTheme.typography.labelSmall, color = Palette.Faint)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(e.note, style = MaterialTheme.typography.bodyMedium, color = Palette.Text)
+    }
+}
+
 @Composable
 fun CallsScreen(vm: CallsViewModel) {
     val rules by vm.rules.collectAsStateWithLifecycle()
@@ -53,14 +109,22 @@ fun CallsScreen(vm: CallsViewModel) {
     val fmt = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
 
     LazyColumn(Modifier.fillMaxSize().background(Palette.Background)) {
-        item { ScreenTitle("Calls", "Rules apply to incoming calls, first match wins. Emergency numbers are never touched.") }
-        item { SwitchRow("Announce incoming calls", "Marx says who's calling and listens for \"answer\" or \"decline\"", s.announceCalls) { v -> vm.update { it.copy(announceCalls = v) } } }
+        item { ScreenTitle("Calls", "What Marx does when your phone rings. Emergency numbers are never touched.") }
         item {
-            Text(
-                "Marx can't hold a conversation inside a phone call: Android doesn't give apps access to call audio. Instead it can decline with a text that clearly says it's an AI assistant and invites a message.",
-                style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            InfoCard(
+                "While your phone rings",
+                "Pull down the notification and tap \"Marx takes a message\": Marx picks up on speaker, says it's an AI assistant, " +
+                    "asks who's calling and why, then hangs up and reads you a short note. Or tap \"Decline with text\". " +
+                    "Nothing is recorded; only the note is kept. If your phone blocks the microphone during calls, Marx texts the caller instead.",
             )
         }
+        val messages = events.filter { it.action.startsWith("MESSAGE_TAKEN") }
+        if (messages.isNotEmpty()) {
+            item { SectionLabel("Messages") }
+            items(messages.take(10), key = { "m" + it.id }) { e -> MessageCard(e, fmt.format(e.timestamp)) }
+        }
+        item { SectionLabel("Settings") }
+        item { SwitchRow("Announce incoming calls", "Marx says who's calling and listens for \"answer\" or \"decline\"", s.announceCalls) { v -> vm.update { it.copy(announceCalls = v) } } }
         item { ListRow("Rules", null, trailing = { IconButton(onClick = { adding = true }) { Icon(Icons.Outlined.Add, "Add rule", tint = Palette.Brass) } }) }
         if (rules.isEmpty()) item { EmptyNote("No rules. Try \"Automatically answer calls from my family.\"") }
         items(rules, key = { it.id }) { r ->
@@ -74,9 +138,12 @@ fun CallsScreen(vm: CallsViewModel) {
             )
             Hairline()
         }
-        item { SectionLabel("Handled by Marx") }
+        item { SectionLabel("Recent calls") }
         if (events.isEmpty()) item { EmptyNote("Nothing yet.") }
-        items(events, key = { it.id }) { e -> ListRow(e.name ?: e.number.ifBlank { "Unknown" }, "${e.action}${e.ruleName?.let { " · $it" } ?: ""} · ${fmt.format(e.timestamp)}") }
+        items(events.take(30), key = { it.id }) { e ->
+            ListRow(e.name ?: e.number.ifBlank { "Unknown" }, "${e.outcome()}${e.ruleName?.let { " · rule: $it" } ?: ""} · ${fmt.format(e.timestamp)}")
+            Hairline()
+        }
     }
 
     if (adding) {

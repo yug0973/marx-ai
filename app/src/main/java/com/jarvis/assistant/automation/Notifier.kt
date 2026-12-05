@@ -64,11 +64,11 @@ class Notifier(private val context: Context) {
     fun cancelConfirmation() = NotificationManagerCompat.from(context).cancel(CONFIRM_ID)
 
     @Suppress("MissingPermission")
-    fun postRoutineResult(text: String) {
+    fun postRoutineResult(text: String, title: String = "Marx") {
         if (!allowed()) return
         NotificationManagerCompat.from(context).notify(
             ROUTINE_ID,
-            NotificationCompat.Builder(context, CH_ROUTINES).setSmallIcon(R.drawable.ic_jarvis).setContentTitle("Marx")
+            NotificationCompat.Builder(context, CH_ROUTINES).setSmallIcon(R.drawable.ic_jarvis).setContentTitle(title)
                 .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text)).setContentIntent(openApp()).setAutoCancel(true).build(),
         )
     }

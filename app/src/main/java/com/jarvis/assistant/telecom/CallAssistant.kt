@@ -21,7 +21,10 @@ import com.jarvis.assistant.AppContainer
 import com.jarvis.assistant.JarvisApp
 import com.jarvis.assistant.R
 import com.jarvis.assistant.data.CallEventEntity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
@@ -51,12 +54,12 @@ class CallAssistant(private val container: AppContainer) {
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_jarvis)
             .setContentTitle("$who is calling")
-            .setContentText("Marx can pick up, say you're busy and ask them to text you.")
+            .setContentText("Marx can pick up, ask who it is and why, and tell you after.")
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setOngoing(true)
             .setTimeoutAfter(90_000)
-            .addAction(0, "Let Marx answer", action(ACTION_ANSWER, 1))
+            .addAction(0, "Marx takes a message", action(ACTION_ANSWER, 1))
             .addAction(0, "Decline with text", action(ACTION_DECLINE, 2))
             .build()
         if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -77,49 +80,110 @@ class CallAssistant(private val container: AppContainer) {
         report(if (path == CallController.Path.NONE) "Couldn't decline $who's call: Android didn't allow it." else if (texted) "Declined $who and sent them a text." else "Declined $who's call.")
     }
 
-    /** Answers, speaks a disclosed greeting on speaker, texts the caller, hangs up. */
+    /**
+     * Takes a message: answers on speaker, says it is an AI and that the caller's words are
+     * transcribed, asks who is calling and why, listens, hangs up, then turns what it heard into
+     * a short note that it reads to the owner. If Android gives it no audio during the call (some
+     * phones silence apps' microphones while a call is active), it texts the caller instead.
+     */
     suspend fun answerForOwner(number: String, who: String) {
         dismissOffer()
         if (busy) return
         val controller = container.callController
         if (controller.isEmergency(number) || controller.isAnyCallEmergency()) return
         busy = true
+        var tts: TextToSpeech? = null
+        val audio = ctx.getSystemService(AudioManager::class.java)
         try {
             if (controller.answer() == CallController.Path.NONE) {
                 report("Couldn't answer $who: Android didn't allow it. Check the Phone permission in Settings → Permissions."); return
             }
-            // Wait until the call is really connected.
             val connected = withTimeoutOrNull(6_000) {
                 while (controller.callState() != TelephonyManager.CALL_STATE_OFFHOOK) delay(150)
                 true
             } ?: false
             if (!connected) { report("Tried to answer $who but the call didn't connect."); return }
             delay(800) // the line needs a moment before the caller can hear anything
-            val audio = ctx.getSystemService(AudioManager::class.java)
             setSpeaker(audio, true)
-            val owner = container.settings.current.callerFacingName.ifBlank { container.settings.current.userName }.ifBlank { "the person you called" }
-            val canText = number.isNotBlank()
-            val greeting = buildString {
-                append("Hello, this is Marx, an automated AI assistant answering for $owner. ")
-                append("They can't come to the phone right now. ")
-                if (canText) append("I'm sending you a text message now. Please reply to it and I'll pass your message on. ")
-                else append("Please call back later or send them a message. ")
-                append("Thank you, goodbye.")
+            tts = openTts()
+            val owner = ownerName()
+            fun live() = controller.callState() == TelephonyManager.CALL_STATE_OFFHOOK
+
+            say(tts, "Hello, this is Marx, an AI assistant answering for $owner, who can't come to the phone right now. " +
+                "I'll write down what you say and pass it on. May I have your name and what you're calling about?")
+            val heard = mutableListOf<String>()
+            if (live()) listen()?.let { heard += it }
+            if (heard.isEmpty() && live()) {
+                say(tts, "Sorry, I didn't catch that. Please tell me your name and the reason for your call.")
+                listen()?.let { heard += it }
             }
-            val spoke = speak(greeting)
-            val texted = canText && container.calls.sendTextInvite(number, null)
-            delay(700)
-            controller.hangUp()
+            if (heard.isNotEmpty() && live()) {
+                say(tts, "Got it. Is there anything else you'd like me to tell $owner?")
+                listen()?.takeUnless { NOTHING_MORE.containsMatchIn(it) }?.let { heard += it }
+            }
+            val texted = if (heard.isEmpty() && number.isNotBlank()) container.calls.sendTextInvite(number, null) else false
+            if (live()) {
+                say(tts, if (heard.isNotEmpty()) "Thank you, I'll pass this on to $owner. Goodbye."
+                         else if (texted) "I'm sending you a text message so you can leave your message there. Goodbye."
+                         else "Please call back later. Goodbye.")
+                delay(400)
+                controller.hangUp()
+            }
             setSpeaker(audio, false)
-            log(number, who, "ANSWERED_BY_MARX" + if (texted) " + texted" else "")
-            report(buildString {
-                append("Marx answered $who")
-                append(if (spoke) ", told them you're busy" else " (the spoken greeting failed)")
-                append(if (texted) " and sent them a text." else ".")
-            })
+
+            if (heard.isEmpty()) {
+                log(number, who, "ANSWERED_BY_MARX, nothing heard" + if (texted) " + texted" else "", "")
+                report("Marx answered $who but couldn't hear them" + (if (texted) ", so it sent them a text." else ".") +
+                    " Some phones don't let apps use the microphone during a call.")
+                return
+            }
+            val transcript = heard.joinToString(" / ")
+            val note = summarize(who, number, transcript)
+            log(number, who, "MESSAGE_TAKEN", note)
+            report(note, title = "Message from $who")
+            // Announcements are muted during calls: wait until the phone is idle again.
+            withTimeoutOrNull(8_000) { while (controller.callState() != TelephonyManager.CALL_STATE_IDLE) delay(200) }
+            delay(800)
+            container.voice.announce("You have a message from $who. $note", listenAfter = false)
         } catch (e: Exception) {
             Log.w(TAG, "assistant answer failed", e); report("Something went wrong answering $who: ${e.message}")
-        } finally { busy = false }
+            runCatching { setSpeaker(audio, false) }
+        } finally {
+            tts?.shutdown(); busy = false
+        }
+    }
+
+    private fun ownerName() = container.settings.current.callerFacingName.ifBlank { container.settings.current.userName }.ifBlank { "the person you called" }
+
+    /** One spoken answer from the caller, or null if nothing was heard. */
+    private suspend fun listen(): String? = withContext(Dispatchers.Main) {
+        val stt = com.jarvis.assistant.voice.SpeechToText(ctx)
+        try {
+            withTimeoutOrNull(25_000) {
+                suspendCancellableCoroutine<String?> { cont ->
+                    stt.start(container.settings.current.language, false, object : com.jarvis.assistant.voice.SpeechToText.Listener {
+                        override fun onFinal(text: String) { Log.i(TAG, "caller said: $text"); if (cont.isActive) cont.resume(text.trim().ifBlank { null }) }
+                        override fun onError(message: String, noSpeech: Boolean) { Log.i(TAG, "listen: $message"); if (cont.isActive) cont.resume(null) }
+                    })
+                }
+            }
+        } finally { stt.cancel() }
+    }
+
+    /** Turns what the caller said into a short note for the owner, using the chosen AI (or plain text if it's unavailable). */
+    private suspend fun summarize(who: String, number: String, transcript: String): String {
+        val fallback = "They said: \"$transcript\""
+        val req = com.jarvis.assistant.llm.LlmRequest(
+            system = "You write the short note a personal assistant leaves for its owner after taking a phone message. " +
+                "Use only what the caller said; never invent details. Say who called (their name if they gave it), what it's about, " +
+                "and any request, time or number they mentioned. One to three short sentences, plain spoken English, no lists, no preamble.",
+            history = listOf(com.jarvis.assistant.llm.UserMessage(
+                "Caller ID: ${who}${if (number.isNotBlank() && number != who) " ($number)" else ""}\nWhat the caller said (speech-to-text, may contain errors): $transcript")),
+            tools = emptyList(),
+            maxTokens = 300,
+        )
+        return runCatching { withTimeout(20_000) { container.providers.active().complete(req) {} }.message.text.trim() }
+            .getOrNull()?.takeIf { it.isNotBlank() } ?: fallback
     }
 
     private fun setSpeaker(audio: AudioManager, on: Boolean) {
@@ -134,36 +198,41 @@ class CallAssistant(private val container: AppContainer) {
         }
     }
 
+    private suspend fun openTts(): TextToSpeech? = suspendCancellableCoroutine { cont ->
+        var engine: TextToSpeech? = null
+        engine = TextToSpeech(ctx) { status ->
+            val e = engine
+            if (status == TextToSpeech.SUCCESS && e != null) {
+                e.language = Locale("en", "IN")
+                e.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                e.setSpeechRate(0.95f)
+            }
+            if (cont.isActive) cont.resume(if (status == TextToSpeech.SUCCESS) e else null)
+        }
+    }
+
     /** Speaks into the call through the speakerphone (the phone's microphone carries it to the caller). */
-    private suspend fun speak(text: String): Boolean {
-        val tts = suspendCancellableCoroutine<TextToSpeech?> { cont ->
-            var engine: TextToSpeech? = null
-            engine = TextToSpeech(ctx) { status -> if (cont.isActive) cont.resume(if (status == TextToSpeech.SUCCESS) engine else null) }
-        } ?: return false
-        return try {
-            tts.language = Locale("en", "IN")
-            tts.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-            tts.setSpeechRate(0.95f)
-            withTimeoutOrNull(30_000) {
-                suspendCancellableCoroutine { cont ->
-                    tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                        override fun onStart(id: String?) {}
-                        override fun onDone(id: String?) { if (cont.isActive) cont.resume(true) }
-                        @Deprecated("Deprecated in Java") override fun onError(id: String?) { if (cont.isActive) cont.resume(false) }
-                        override fun onError(id: String?, code: Int) { if (cont.isActive) cont.resume(false) }
-                    })
-                    if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "greeting") != TextToSpeech.SUCCESS && cont.isActive) cont.resume(false)
-                }
-            } ?: false
-        } finally { tts.shutdown() }
+    private suspend fun say(tts: TextToSpeech?, text: String): Boolean {
+        tts ?: return false
+        return withTimeoutOrNull(30_000) {
+            suspendCancellableCoroutine { cont ->
+                tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(id: String?) {}
+                    override fun onDone(id: String?) { if (cont.isActive) cont.resume(true) }
+                    @Deprecated("Deprecated in Java") override fun onError(id: String?) { if (cont.isActive) cont.resume(false) }
+                    override fun onError(id: String?, code: Int) { if (cont.isActive) cont.resume(false) }
+                })
+                if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "marx-call") != TextToSpeech.SUCCESS && cont.isActive) cont.resume(false)
+            }
+        } ?: false
     }
 
-    private fun report(text: String) {
-        container.notifier.postRoutineResult(text)
+    private fun report(text: String, title: String = "Marx") {
+        container.notifier.postRoutineResult(text, title)
     }
 
-    private suspend fun log(number: String, who: String, action: String) {
-        container.db.callEvents().insert(CallEventEntity(number = number, name = who, action = action, ruleName = null, note = "button"))
+    private suspend fun log(number: String, who: String, action: String, note: String = "button") {
+        container.db.callEvents().insert(CallEventEntity(number = number, name = who, action = action, ruleName = null, note = note))
     }
 
     private fun ensureChannel() {
@@ -182,6 +251,7 @@ class CallAssistant(private val container: AppContainer) {
         const val ACTION_DECLINE = "com.jarvis.assistant.DECLINE_WITH_TEXT"
         const val EXTRA_NUMBER = "number"
         const val EXTRA_WHO = "who"
+        private val NOTHING_MORE = Regex("""^\W*(no|nope|nothing|that's all|thats all|that is all|no thanks|no thank you|bas|nahi|kuch nahi)\W*$""", RegexOption.IGNORE_CASE)
     }
 }
 
