@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material3.Icon
@@ -20,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jarvis.assistant.ui.ActivityViewModel
 import com.jarvis.assistant.ui.components.EmptyNote
-import com.jarvis.assistant.ui.components.Hairline
+import com.jarvis.assistant.ui.components.GroupItem
 import com.jarvis.assistant.ui.components.ListRow
 import com.jarvis.assistant.ui.components.ScreenTitle
 import com.jarvis.assistant.ui.components.StatusDot
@@ -31,7 +32,7 @@ import java.text.DateFormat
 fun ActivityScreen(vm: ActivityViewModel) {
     val items by vm.items.collectAsStateWithLifecycle()
     val fmt = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
-    LazyColumn(Modifier.fillMaxSize().background(Palette.Background)) {
+    LazyColumn(Modifier.fillMaxSize().background(Palette.Background), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { ScreenTitle("Activity", "Every action Marx took, and whether it could confirm the result.") }
@@ -44,10 +45,9 @@ fun ActivityScreen(vm: ActivityViewModel) {
             }
         }
         if (items.isEmpty()) item { EmptyNote("No actions yet.") }
-        items(items, key = { it.id }) { a ->
+        itemsIndexed(items, key = { _, a -> a.id }) { i, a ->
             val color = when (a.status) { "VERIFIED" -> Palette.Sage; "UNVERIFIED", "NEEDS_INPUT" -> Palette.Brass; else -> Palette.Clay }
-            ListRow(a.label, "${a.message}\n${fmt.format(a.timestamp)}", leading = { StatusDot(color) })
-            Hairline()
+            GroupItem(i, items.size) { ListRow(a.label, "${a.message}\n${fmt.format(a.timestamp)}", leading = { StatusDot(color) }) }
         }
     }
 }

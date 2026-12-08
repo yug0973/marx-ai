@@ -2,8 +2,12 @@ package com.jarvis.assistant.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -24,7 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jarvis.assistant.data.RoutineEntity
 import com.jarvis.assistant.ui.AutomationsViewModel
 import com.jarvis.assistant.ui.components.EmptyNote
-import com.jarvis.assistant.ui.components.Hairline
+import com.jarvis.assistant.ui.components.GroupItem
 import com.jarvis.assistant.ui.components.ListRow
 import com.jarvis.assistant.ui.components.ScreenTitle
 import com.jarvis.assistant.ui.components.SectionLabel
@@ -41,7 +45,7 @@ fun AutomationsScreen(vm: AutomationsViewModel) {
     val ctx = LocalContext.current
     val fmt = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
 
-    LazyColumn(Modifier.fillMaxSize().background(Palette.Background)) {
+    LazyColumn(Modifier.fillMaxSize().background(Palette.Background), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
         item { ScreenTitle("Automations", "Routines run your instructions on a schedule. Anything that contacts people still asks first.") }
 
         item { SectionLabel("Modes") }
@@ -51,32 +55,39 @@ fun AutomationsScreen(vm: AutomationsViewModel) {
             "sleep" to "Alarms only",
             "driving" to "Short spoken replies, calls announced",
         )
-        items(modeInfo) { (m, d) ->
-            SwitchRow(m.replaceFirstChar { it.uppercase() }, d, m in modes) { on ->
-                val msg = vm.setMode(m, on)
-                if (!msg.contains("mode")) android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
+        itemsIndexed(modeInfo) { i, (m, d) ->
+            GroupItem(i, modeInfo.size) {
+                SwitchRow(m.replaceFirstChar { it.uppercase() }, d, m in modes) { on ->
+                    val msg = vm.setMode(m, on)
+                    if (!msg.contains("mode")) android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
+                }
             }
         }
 
         item {
-            ListRow("Routines", null, trailing = { IconButton(onClick = { adding = true }) { Icon(Icons.Outlined.Add, "Add routine", tint = Palette.Brass) } })
+            androidx.compose.foundation.layout.Row(
+                Modifier.padding(start = 24.dp, end = 12.dp, top = 12.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f)) { SectionLabel("Routines", Modifier.padding(0.dp)) }
+                IconButton(onClick = { adding = true }) { Icon(Icons.Outlined.Add, "Add routine", tint = Palette.Brass) }
+            }
         }
         if (routines.isEmpty()) item { EmptyNote("Try: \"Every weekday at 8, give me my daily briefing.\"") }
-        items(routines, key = { it.id }) { r ->
-            ListRow(
+        itemsIndexed(routines, key = { _, r -> r.id }) { i, r ->
+            GroupItem(i, routines.size) { ListRow(
                 r.name, "%02d:%02d · %s · %s".format(java.util.Locale.US, r.hour, r.minute, days(r.daysMask), r.instruction),
                 trailing = {
                     IconButton(onClick = { vm.runNow(r) }) { Icon(Icons.Outlined.PlayArrow, "Run now", tint = Palette.Muted) }
                     IconButton(onClick = { vm.delete(r) }) { Icon(Icons.Outlined.DeleteOutline, "Delete", tint = Palette.Muted) }
                     Switch(r.enabled, { vm.toggle(r) }, colors = SwitchDefaults.colors(checkedTrackColor = Palette.Brass, checkedThumbColor = Palette.Background))
                 },
-            )
-            Hairline()
+            ) }
         }
 
         item { SectionLabel("Upcoming reminders") }
         if (reminders.isEmpty()) item { EmptyNote("No reminders. Say \"Remind me to submit my assignment tomorrow.\"") }
-        items(reminders, key = { it.id }) { ListRow(it.text, fmt.format(it.triggerAt)) }
+        itemsIndexed(reminders, key = { _, r -> r.id }) { i, r -> GroupItem(i, reminders.size) { ListRow(r.text, fmt.format(r.triggerAt)) } }
     }
 
     if (adding) {

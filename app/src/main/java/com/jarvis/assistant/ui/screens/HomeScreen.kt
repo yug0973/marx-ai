@@ -106,21 +106,24 @@ fun HomeScreen(vm: HomeViewModel, onPermissions: () -> Unit, onSettings: () -> U
         }
 
         Column(Modifier.fillMaxWidth().padding(horizontal = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatusDot(phaseColor(phase))
-                AnimatedContent(phase.label.uppercase(), transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "phase") {
-                    Text(it, style = MaterialTheme.typography.labelSmall, color = Palette.Muted)
+            // The header pill already says Marx is listening, so the phase line only shows while busy.
+            AnimatedVisibility(!idle) {
+                Row(Modifier.padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatusDot(phaseColor(phase))
+                    AnimatedContent(phase.label, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "phase") {
+                        Text(it, style = MaterialTheme.typography.labelMedium, color = Palette.Muted)
+                    }
                 }
             }
-            Spacer(Modifier.height(14.dp))
             val main = when (phase) {
                 is AssistantPhase.Listening -> (phase as AssistantPhase.Listening).partial.ifBlank { "Listening…" }
                 is AssistantPhase.AwaitingConfirmation -> (phase as AssistantPhase.AwaitingConfirmation).prompt
                 is AssistantPhase.Error -> (phase as AssistantPhase.Error).message
                 else -> reply.ifBlank { if (heard.isBlank()) greeting(settings.userName, settings.wakeWordEnabled) else "" }
             }
+            val greetingOnly = idle && reply.isBlank() && heard.isBlank()
             Text(
-                main, style = MaterialTheme.typography.headlineSmall, color = Palette.Text, textAlign = TextAlign.Center,
+                main, style = if (greetingOnly) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall, color = Palette.Text, textAlign = TextAlign.Center,
                 maxLines = 5, overflow = TextOverflow.Ellipsis, modifier = Modifier.heightIn(min = 60.dp),
             )
             if (heard.isNotBlank() && phase !is AssistantPhase.Listening) {
@@ -179,7 +182,7 @@ private fun greeting(name: String, wake: Boolean): String {
     val h = java.time.LocalTime.now().hour
     val part = when (h) { in 5..11 -> "Good morning"; in 12..16 -> "Good afternoon"; else -> "Good evening" }
     val who = if (name.isBlank()) "" else ", $name"
-    return "$part$who. " + if (wake) "Say \"Hey Marx\", tap the button, or pick a suggestion." else "Tap to talk."
+    return "$part$who." + if (wake) "" else " Tap the mic to talk."
 }
 
 fun phaseColor(p: AssistantPhase) = when (p) {

@@ -43,8 +43,30 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         modifier = modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp))
 }
 
+/** Side padding for rows: 24 dp on the page, 16 dp inside a [GroupItem] card. */
+val LocalRowInset = androidx.compose.runtime.staticCompositionLocalOf { 24.dp }
+
 @Composable
-fun Hairline() = HorizontalDivider(Modifier.padding(horizontal = 24.dp), thickness = 0.5.dp, color = Palette.Line)
+fun Hairline() = HorizontalDivider(Modifier.padding(horizontal = LocalRowInset.current), thickness = 0.5.dp, color = Palette.Line)
+
+/**
+ * One row of a rounded card made of consecutive list items: the first item rounds the top,
+ * the last rounds the bottom, and a hairline separates the rows in between.
+ */
+@Composable
+fun GroupItem(index: Int, count: Int, content: @Composable () -> Unit) {
+    val r = 18.dp
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(
+        topStart = if (index == 0) r else 0.dp, topEnd = if (index == 0) r else 0.dp,
+        bottomStart = if (index == count - 1) r else 0.dp, bottomEnd = if (index == count - 1) r else 0.dp,
+    )
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(shape).background(Palette.Surface)) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalRowInset provides 16.dp) {
+            content()
+            if (index < count - 1) Hairline()
+        }
+    }
+}
 
 @Composable
 fun ListRow(
@@ -56,7 +78,7 @@ fun ListRow(
 ) {
     Row(
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 24.dp, vertical = 14.dp),
+            .padding(horizontal = LocalRowInset.current, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {

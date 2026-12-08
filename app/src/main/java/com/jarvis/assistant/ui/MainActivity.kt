@@ -119,7 +119,7 @@ private fun JarvisNav(factory: VmFactory) {
                         selected = route == t.route,
                         onClick = { nav.navigate(t.route) { popUpTo(nav.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true } },
                         icon = { Icon(t.icon, t.label) },
-                        label = { Text(t.label, style = MaterialTheme.typography.labelSmall) },
+                        label = { Text(t.label, style = MaterialTheme.typography.labelMedium) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Palette.Brass, selectedTextColor = Palette.Brass, indicatorColor = Palette.SurfaceHigh,
                             unselectedIconColor = Palette.Faint, unselectedTextColor = Palette.Faint,

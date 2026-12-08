@@ -4,8 +4,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,7 +24,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.jarvis.assistant.permissions.Capability
 import com.jarvis.assistant.permissions.CapabilityChecker
 import com.jarvis.assistant.permissions.CapabilityKind
-import com.jarvis.assistant.ui.components.Hairline
+import com.jarvis.assistant.ui.components.GroupItem
 import com.jarvis.assistant.ui.components.ListRow
 import com.jarvis.assistant.ui.components.ScreenTitle
 import com.jarvis.assistant.ui.components.SectionLabel
@@ -46,19 +48,18 @@ fun PermissionsScreen(checker: CapabilityChecker) {
         "Phone control" to listOf(Capability.LOCATION, Capability.CALENDAR, Capability.BLUETOOTH, Capability.DND_ACCESS, Capability.WRITE_SETTINGS),
     )
 
-    LazyColumn(Modifier.fillMaxSize().background(Palette.Background)) {
+    LazyColumn(Modifier.fillMaxSize().background(Palette.Background), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
         item { ScreenTitle("Permissions", "Marx only uses what you grant here. Each one can be revoked in Android settings at any time.") }
         groups.forEach { (title, caps) ->
             item { SectionLabel(title) }
-            items(caps, key = { it.name + refresh }) { cap ->
+            itemsIndexed(caps, key = { _, c -> c.name + refresh }) { i, cap ->
                 val granted = remember(refresh) { checker.has(cap) }
-                ListRow(cap.title, cap.why, leading = { StatusDot(if (granted) Palette.Sage else Palette.Faint) }, trailing = {
+                GroupItem(i, caps.size) { ListRow(cap.title, cap.why, leading = { StatusDot(if (granted) Palette.Sage else Palette.Faint) }, trailing = {
                     if (!granted) TextButton(onClick = {
                         if (cap.kind == CapabilityKind.RUNTIME) runtime.launch(cap.runtimePermissions.toTypedArray())
                         else checker.grantIntent(cap)?.let { runCatching { special.launch(it) }.onFailure { _ -> ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_SETTINGS)) } }
                     }) { Text("Grant", color = Palette.Brass) } else Text("On", color = Palette.Muted)
-                })
-                Hairline()
+                }) }
             }
         }
     }
