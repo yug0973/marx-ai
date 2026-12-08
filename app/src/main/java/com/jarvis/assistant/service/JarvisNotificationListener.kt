@@ -61,7 +61,9 @@ class JarvisNotificationListener : NotificationListenerService() {
             priority = NotificationPriority.score(sbn.packageName, n, text),
         )
         scope.launch {
-            val db = (application as JarvisApp).container.db.notifications()
+            val container = (application as JarvisApp).container
+            container.callAssistant.onMessageNotification(entity) // a reply from a caller Marx texted?
+            val db = container.db.notifications()
             db.upsert(entity)
             db.prune(System.currentTimeMillis() - 3 * 24 * 3600_000L)
         }

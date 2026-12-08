@@ -58,7 +58,8 @@ private fun CallMatch.label() = when (this) {
 /** Plain-language version of what happened to a call. */
 private fun CallEventEntity.outcome(): String = when {
     action.startsWith("MESSAGE_TAKEN") -> "Marx took a message"
-    action.startsWith("ANSWERED_BY_MARX") -> if (action.contains("texted")) "Marx answered, couldn't hear them, sent a text" else "Marx answered, couldn't hear them"
+    action.startsWith("TEXTED") -> "Declined, Marx texted them asking what it's about"
+    action.startsWith("DECLINED, text failed") -> "Declined, but the text couldn't be sent"
     action.startsWith("AUTO_ANSWER failed") -> "Tried to answer automatically, Android didn't allow it"
     action.startsWith("AUTO_ANSWERED") -> "Answered automatically"
     action.startsWith("DECLINED + texted") -> "Declined and sent a text"
@@ -113,9 +114,9 @@ fun CallsScreen(vm: CallsViewModel) {
         item {
             InfoCard(
                 "While your phone rings",
-                "Pull down the notification and tap \"Marx takes a message\": Marx picks up on speaker, says it's an AI assistant, " +
-                    "asks who's calling and why, then hangs up and reads you a short note. Or tap \"Decline with text\". " +
-                    "Nothing is recorded; only the note is kept. If your phone blocks the microphone during calls, Marx texts the caller instead.",
+                "Pull down the notification and tap \"Marx takes a message\": Marx declines the call and texts the caller, " +
+                    "saying it's an AI assistant and asking who they are and what it's about. When they reply, Marx reads you a short note. " +
+                    "Android doesn't let apps speak inside a phone call, so the caller can't hear Marx; texting is the reliable way.",
             )
         }
         val messages = events.filter { it.action.startsWith("MESSAGE_TAKEN") }
