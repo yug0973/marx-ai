@@ -32,6 +32,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.outlined.Mic
+import com.jarvis.assistant.ui.components.SuggestionChip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -56,7 +61,7 @@ fun ConversationScreen(vm: ConversationViewModel) {
 
     Column(Modifier.fillMaxSize().background(Palette.Background).imePadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { ScreenTitle("Conversation", "Voice and typed, in one thread.") }
+            Box(Modifier.weight(1f)) { ScreenTitle("Chat", "Talk or type. Voice and text share one conversation.") }
             IconButton(onClick = vm::newConversation, modifier = Modifier.padding(end = 12.dp)) { Icon(Icons.Outlined.AddComment, "New conversation", tint = Palette.Muted) }
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, reverseLayout = true, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -66,15 +71,25 @@ fun ConversationScreen(vm: ConversationViewModel) {
             items(messages, key = { it.id }) { m ->
                 val mine = m.role == "user"
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
+                    val shape = if (mine) RoundedCornerShape(18.dp, 18.dp, 4.dp, 18.dp) else RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp)
                     Box(
                         Modifier.widthIn(max = 300.dp)
-                            .background(if (mine) Palette.SurfaceHigh else Palette.Background, RoundedCornerShape(16.dp))
-                            .padding(horizontal = if (mine) 14.dp else 4.dp, vertical = 10.dp)
-                    ) { Text(m.text, style = MaterialTheme.typography.bodyLarge, color = if (mine) Palette.Text else Palette.Text.copy(alpha = 0.92f)) }
+                            .background(if (mine) Palette.BrassDim.copy(alpha = 0.35f) else Palette.Surface, shape)
+                            .border(0.5.dp, if (mine) Palette.BrassDim else Palette.Line, shape)
+                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                    ) { Text(m.text, style = MaterialTheme.typography.bodyLarge, color = Palette.Text) }
                     Text(fmt.format(m.timestamp), style = MaterialTheme.typography.labelSmall, color = Palette.Faint, modifier = Modifier.padding(horizontal = 6.dp))
                 }
             }
-            if (messages.isEmpty()) item { EmptyNote("Nothing yet. Type below or talk on the home screen.") }
+            if (messages.isEmpty()) item {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
+                    Text("Ask Marx anything, or try one of these:", style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
+                    Spacer(Modifier.height(12.dp))
+                    listOf("Send a WhatsApp message to…", "What did I miss today?", "Remind me at 6 pm to call home", "Open YouTube").forEach { s ->
+                        SuggestionChip(s) { vm.send(s) }; Spacer(Modifier.height(8.dp))
+                    }
+                }
+            }
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
@@ -84,8 +99,10 @@ fun ConversationScreen(vm: ConversationViewModel) {
                 keyboardActions = KeyboardActions(onSend = { if (input.isNotBlank()) { vm.send(input); input = "" } }),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.BrassDim, unfocusedBorderColor = Palette.Line, cursorColor = Palette.Brass),
             )
-            IconButton(onClick = { if (input.isNotBlank()) { vm.send(input); input = "" } }) {
-                Icon(Icons.AutoMirrored.Outlined.Send, "Send", tint = if (input.isBlank()) Palette.Faint else Palette.Brass)
+            if (input.isBlank()) {
+                IconButton(onClick = vm::talk) { Icon(Icons.Outlined.Mic, "Talk", tint = Palette.Brass) }
+            } else {
+                IconButton(onClick = { vm.send(input); input = "" }) { Icon(Icons.AutoMirrored.Outlined.Send, "Send", tint = Palette.Brass) }
             }
         }
     }

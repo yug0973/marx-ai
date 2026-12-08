@@ -14,6 +14,7 @@ import com.jarvis.assistant.service.JarvisVoiceService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -49,12 +50,19 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
     }
     fun confirm(yes: Boolean) = c.agent.resolveConfirmation(yes)
     fun stop() = c.voice.cancelAll()
+    /** Sends a ready-made request, as if typed. */
+    fun ask(text: String) = c.voice.submitTyped(text)
+    /** The newest message Marx took from a caller in the last day, if any. */
+    val latestMessage = c.db.callEvents().observe()
+        .map { list -> list.firstOrNull { it.action.startsWith("MESSAGE_TAKEN") && System.currentTimeMillis() - it.timestamp < 24 * 3600_000L } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 }
 
 class ConversationViewModel(private val c: AppContainer) : ViewModel() {
     val messages = c.db.conversation().recent().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val phase = c.agent.phase
     fun send(text: String) = c.voice.submitTyped(text)
+    fun talk() = c.voice.startListening()
     fun newConversation() { c.agent.resetConversation() }
     fun clear() = viewModelScope.launch { c.db.conversation().clear(); c.agent.resetConversation() }
 }

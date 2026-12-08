@@ -1,6 +1,8 @@
 package com.jarvis.assistant.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -82,3 +84,40 @@ fun StatusDot(color: Color) = Box(Modifier.size(8.dp).background(color, CircleSh
 @Composable
 fun EmptyNote(text: String) =
     Text(text, style = MaterialTheme.typography.bodyMedium, color = Palette.Faint, modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
+
+/** Rounded surface that groups related content. */
+@Composable
+fun SurfaceCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
+    Column(
+        modifier.fillMaxWidth().clip(shape).background(Palette.Surface)
+            .border(0.5.dp, Palette.Line, shape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(16.dp),
+        content = content,
+    )
+}
+
+/** Small status pill: a coloured dot and a label. */
+@Composable
+fun StatusPill(text: String, dot: Color, modifier: Modifier = Modifier) {
+    Row(
+        modifier.clip(CircleShape).background(Palette.Surface).border(0.5.dp, Palette.Line, CircleShape)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        StatusDot(dot)
+        Text(text, style = MaterialTheme.typography.labelMedium, color = Palette.Muted)
+    }
+}
+
+/** Tappable suggestion that sends a ready-made request. */
+@Composable
+fun SuggestionChip(text: String, onClick: () -> Unit) {
+    Text(
+        text, style = MaterialTheme.typography.labelLarge, color = Palette.Text,
+        modifier = Modifier.clip(CircleShape).background(Palette.SurfaceHigh).border(0.5.dp, Palette.Line, CircleShape)
+            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp),
+    )
+}

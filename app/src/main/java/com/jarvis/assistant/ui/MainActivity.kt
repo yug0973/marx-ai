@@ -113,7 +113,7 @@ private fun JarvisNav(factory: VmFactory) {
         containerColor = Palette.Background,
         modifier = Modifier.systemBarsPadding(),
         bottomBar = {
-            if (tabs.any { it.route == route }) NavigationBar(containerColor = Palette.Background, tonalElevation = androidx.compose.ui.unit.Dp(0f)) {
+            if (tabs.any { it.route == route }) NavigationBar(containerColor = Palette.Surface, tonalElevation = androidx.compose.ui.unit.Dp(0f)) {
                 tabs.forEach { t ->
                     NavigationBarItem(
                         selected = route == t.route,
@@ -121,7 +121,7 @@ private fun JarvisNav(factory: VmFactory) {
                         icon = { Icon(t.icon, t.label) },
                         label = { Text(t.label, style = MaterialTheme.typography.labelSmall) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Palette.Brass, selectedTextColor = Palette.Brass, indicatorColor = Palette.Background,
+                            selectedIconColor = Palette.Brass, selectedTextColor = Palette.Brass, indicatorColor = Palette.SurfaceHigh,
                             unselectedIconColor = Palette.Faint, unselectedTextColor = Palette.Faint,
                         ),
                     )
