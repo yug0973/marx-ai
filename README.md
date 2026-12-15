@@ -1,8 +1,16 @@
 # Marx: a voice agent for Android
 
-Marx is an Android assistant that listens for "Hey Marx", understands English, Hindi and Hinglish, plans multi-step tasks with an LLM (Claude, OpenAI or Gemini), and carries them out on the phone: WhatsApp, calls, alarms, navigation, settings, reminders and routines. It confirms anything that contacts people, checks whether each action actually worked, and reports the result truthfully.
+Marx is an Android assistant that listens for "Hey Marx", understands English, Hindi and Hinglish, plans multi-step tasks with an LLM (Claude, OpenAI, Gemini or Groq), and carries them out on the phone: WhatsApp, calls, alarms, navigation, settings, reminders and routines. It confirms anything that contacts people, checks whether each action actually worked, and reports the result truthfully.
 
-> Status: first version. It compiles, passes Android Lint with no errors, the 22 unit tests pass, and `assembleDebug` produces an APK. It has **not been run on a phone yet**, so expect on-device tuning, especially for WhatsApp's UI IDs and OEM call behaviour.
+> Status: running daily on a real phone (Samsung, Android 15). "Hey Marx" works on-device with no account, WhatsApp messages send and verify, and the 29 unit tests and Android Lint pass. WhatsApp UI IDs and OEM call behaviour may still need tuning on other phones.
+
+## Highlights
+
+- **"Hey Marx", fully on-device.** A sherpa-onnx keyword spotter runs locally: no API key, no audio leaves the phone until the wake word fires. Porcupine is used instead if you add a key and a custom model.
+- **Natural voices.** An on-device neural voice (works offline), or Groq/OpenAI voices, with the phone's own voice as a backup. English and Hindi.
+- **Fast.** Single-step tasks you confirm finish straight away, without a second trip to the AI.
+- **Marx takes a message.** When a call comes in, tap *Marx takes a message*: Marx declines the call, texts the caller asking who they are and why they called, then summarises their reply and reads it to you. (Android doesn't let apps speak into a cellular call, so this is done by text. Emergency numbers are never touched.)
+- **Clean, dark UI** with a voice orb, one-tap suggestions, a chat view, and card-grouped Routines, Calls, Activity and Permissions screens.
 
 ## What it does
 
@@ -14,6 +22,7 @@ Marx is an Android assistant that listens for "Hey Marx", understands English, H
 | "Reply to Priya…" | Uses WhatsApp's own inline-reply action from the notification (RemoteInput) | Yes: checks that the notification shows the reply |
 | "Call Dad" / "Call back the last caller" | Contacts + memory aliases (`contact:dad`) → confirm → `TelecomManager.placeCall` | Yes: call state goes off-hook |
 | "Answer it" / "Decline" / "Hang up" | InCallService if Marx is the default phone app, otherwise `TelecomManager` | Yes: call state |
+| "Marx takes a message" | Incoming-call notification action → decline → SMS to the caller → reply read from the notification → LLM summary spoken to you | Logged on the Calls screen |
 | Call rules (auto-answer family, decline unknown at night…) | `CallScreeningService` role + phone-state listener + rule engine | Logged on the Calls screen |
 | Alarms, timers | `AlarmClock` intents | Alarms: checks `AlarmManager.nextAlarmClock`. Timers: can't be read back |
 | Bluetooth / Wi-Fi / data | System panels or the system "turn on Bluetooth?" prompt (apps can't toggle these silently) | Reported as "panel opened" |
@@ -28,17 +37,17 @@ Marx is an Android assistant that listens for "Hey Marx", understands English, H
 2. Build and install: `./gradlew installDebug`. Run the unit tests with `./gradlew testDebugUnitTest`.
 3. In the app, go to **Settings**:
    - Choose a provider and paste its API key (stored encrypted with the Android Keystore). With no key, Marx runs in **Offline** mode with basic commands.
-   - For "Hey Marx", add a free **Picovoice AccessKey** (console.picovoice.ai) and turn on the wake word. By default it uses Porcupine's built-in "Marx" keyword. For a true "Hey Marx" model, train one in Picovoice Console and put it at `app/src/main/assets/hey-jarvis_android.ppn`.
+   - Turn on **"Hey Marx"**. It works out of the box with the on-device keyword spotter; adjust *Sensitivity* if it misses you or wakes by mistake. (Optional: with a Picovoice AccessKey and a trained model at `app/src/main/assets/hey-marx_android.ppn`, Marx uses Porcupine instead.)
 4. Open **Permissions** (shield icon) and grant what you want to use. Each item says what it's for.
 
 ## Architecture (short)
 
 ```
-voice/            Porcupine wake word → SpeechRecognizer (on-device first) → TTS (sentence-streamed, interruptible)
+voice/            sherpa-onnx (or Porcupine) wake word → SpeechRecognizer (on-device first) → TTS (sentence-streamed, interruptible)
 agent/            AgentOrchestrator: context → LLM plan → validate → policy → confirm → execute → verify → loop
 agent/tools/      ToolSpec / ToolValidator / PermissionPolicy / ToolRegistry  +  impl/ (40 tools)
-llm/              Claude, OpenAI, Gemini over one OkHttp SSE layer; Offline (rule-based) provider = mock & fallback
-telecom/          CallScreeningService, InCallService, CallCoordinator, rule engine, CallController
+llm/              Claude, OpenAI, Gemini, Groq over one OkHttp SSE layer; Offline (rule-based) provider = mock & fallback
+telecom/          CallScreeningService, InCallService, CallCoordinator, CallAssistant (takes messages), rule engine
 service/          Voice foreground service, Accessibility, NotificationListener, QS tile, boot receiver
 automation/       WorkManager reminders/routines, DND modes, notifications
 data/             Room (conversation, activity, memory, rules, call events, routines, reminders, notifications), settings, SecureStore
@@ -51,5 +60,5 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the agent loop and safety m
 
 - **Play Store policy.** Call log, SMS, Accessibility and default-dialer use all need policy declarations, and Google restricts Accessibility to apps whose main purpose is helping users. A personal sideloaded build is fine. For Play distribution, plan the declarations or ship a reduced build.
 - **WhatsApp** has no public send API for personal accounts. Marx uses the click-to-chat link and the Accessibility service. View IDs (`com.whatsapp:id/send`, `entry`, `menuitem_search`) can change with WhatsApp updates; every step falls back to content descriptions and reports honestly when it can't verify.
-- **Battery.** Only Porcupine runs continuously. Ask users to set Marx to "Unrestricted" battery. On Android 14+, the microphone service can only start while the app is visible, so after a reboot Marx posts a "tap to resume" notification.
+- **Battery.** Only the wake-word spotter runs continuously. Ask users to set Marx to "Unrestricted" battery. On Android 14+, the microphone service can only start while the app is visible, so after a reboot Marx posts a "tap to resume" notification.
 - **Privacy.** Audio stays on the device until the wake word fires. What you say, tool results and approved memories go to the chosen LLM provider. Outgoing message text is never stored in the Activity log.
